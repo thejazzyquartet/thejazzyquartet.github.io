@@ -1316,6 +1316,7 @@
             ],
             venuePiecesMap: {},
             gigPiecesMap: {},
+            venueEndDates: {},
             pausedRecurringKeys: [],
             recurringOverrides: {},
             oneOffGigs: [],
@@ -1584,6 +1585,7 @@
                 localStorage.setItem(LOCAL_META_STORAGE_KEY, JSON.stringify({
                     venuePiecesMap: state.venuePiecesMap,
                     gigPiecesMap: state.gigPiecesMap,
+                    venueEndDates: state.venueEndDates,
                     recurringOverrides: state.recurringOverrides,
                     pausedRecurringKeys: state.pausedRecurringKeys,
                     membersCache: state.members
@@ -1626,6 +1628,9 @@
                     }
                     if (parsed.gigPiecesMap && typeof parsed.gigPiecesMap === 'object') {
                         state.gigPiecesMap = parsed.gigPiecesMap;
+                    }
+                    if (parsed.venueEndDates && typeof parsed.venueEndDates === 'object') {
+                        state.venueEndDates = parsed.venueEndDates;
                     }
                     if (parsed.recurringOverrides && typeof parsed.recurringOverrides === 'object') {
                         state.recurringOverrides = parsed.recurringOverrides;
@@ -2057,6 +2062,8 @@
 
             state.regularVenues.forEach((v) => {
                 if (!v.active || Number(v.dayOfWeek) !== dow) return;
+                const endDate = state.venueEndDates[v.id] || v.endDate;
+                if (endDate && dateStr >= endDate) return;
                 const key = `${v.id}__${dateStr}`;
                 if (state.pausedRecurringKeys.includes(key)) return;
                 const ov = state.recurringOverrides[key] || {};
@@ -2472,11 +2479,12 @@
             if (recVenueId && recDate) {
                 const scope = getSelectedRecurringScope();
                 if (scope === 'all') {
-                    state.regularVenues = state.regularVenues.filter((v) => v.id !== recVenueId);
-                    delete state.venuePiecesMap[recVenueId];
+                    // เก็บประวัติในอดีตไว้ และหยุดคิวตั้งแต่วันที่เลือก (recDate) เป็นต้นไป
+                    state.venueEndDates[recVenueId] = recDate;
+                    const venueObj = state.regularVenues.find((v) => v.id === recVenueId);
+                    if (venueObj) venueObj.endDate = recDate;
                     persistScheduleMetaCache();
-                    deleteRowFromSupabase('venues', recVenueId);
-                    showToast('ลบร้านประจำทั้งหมดทุกสัปดาห์เรียบร้อยแล้ว');
+                    showToast(`ลบคิวร้านประจำตั้งแต่วันที่ ${recDate} เป็นต้นไปเรียบร้อยแล้ว (ประวัติเก่าจะยังอยู่ครบ)`);
                 } else {
                     const key = `${recVenueId}__${recDate}`;
                     if (!state.pausedRecurringKeys.includes(key)) state.pausedRecurringKeys.push(key);
