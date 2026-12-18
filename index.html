@@ -1648,7 +1648,7 @@
             });
             state.oneOffGigs.forEach((g) => {
                 if (state.gigPiecesMap[g.id] != null) {
-                    g.pieces = normalizePiecesCount(state.gigPiecesMap[g.id]);
+                    g.pieces = normalizePiecesCount(g.gigPiecesMap[g.id]);
                 }
             });
         }
@@ -3174,54 +3174,116 @@
 
             if (docType === 'contract') {
                 const bandMembersSummary = state.members.length
-                    ? state.members.map((m) => `${m.fullName || m.name}${m.nickname ? ` (${m.nickname})` : ''}`).join(', ')
-                    : `นักดนตรีวง ${state.bandName} ตามรูปแบบวงที่ตกลง`;
+                    ? state.members.map((m) => `${m.fullName || m.name}${m.nickname ? ` (${m.nickname})` : ''}${m.role ? ` — ${m.role}` : ''}`).join(', ')
+                    : `นักดนตรีวง ${state.bandName} ตามรูปแบบวงที่ตกลงกัน`;
+                const paymentTermsHtml = (d.hasDeposit && d.depositPct > 0)
+                    ? `
+                        <p class="pl-3">ผู้ว่าจ้างตกลงชำระค่าจ้างการแสดงรวมทั้งสิ้น <strong>฿${fmtMoney(d.grandTotal)}</strong> ${d.vatEnabled ? '(รวมภาษีมูลค่าเพิ่ม 7%)' : '(ไม่รวมภาษีมูลค่าเพิ่ม)'} โดยแบ่งชำระเป็น 2 งวด ดังนี้:</p>
+                        <ul class="list-disc pl-8 space-y-0.5">
+                            <li><strong>งวดที่ 1 (เงินมัดจำจองคิว ${d.depositPct}%):</strong> เป็นเงินจำนวน <strong>฿${fmtMoney(d.depositAmount)}</strong> ชำระภายใน 3 วันนับจากวันที่ลงนามในสัญญา เพื่อยืนยันการล็อกคิวงาน</li>
+                            <li><strong>งวดที่ 2 (ส่วนที่เหลือ):</strong> เป็นเงินจำนวน <strong>฿${fmtMoney(d.remainingAmount)}</strong> ชำระให้เสร็จสิ้นก่อนเริ่มการแสดง หรือภายในวันแสดงจริง</li>
+                        </ul>
+                    `
+                    : `
+                        <p class="pl-3">ผู้ว่าจ้างตกลงชำระค่าจ้างการแสดงรวมทั้งสิ้น <strong>฿${fmtMoney(d.grandTotal)}</strong> ${d.vatEnabled ? '(รวมภาษีมูลค่าเพิ่ม 7%)' : '(ไม่รวมภาษีมูลค่าเพิ่ม)'} โดย<strong>ไม่มีการวางเงินมัดจำ</strong> และชำระเต็มจำนวนตามรอบวางบิล หรือหลังจบการแสดงทันทีตามที่ตกลงกัน</p>
+                    `;
 
                 area.innerHTML = `
                     <div style="background-color:#ffffff; color:#111827;" class="space-y-4 text-xs sm:text-[13px] leading-relaxed">
-                        <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-3">
+                        <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-3.5">
                             <div>
                                 <div class="text-lg sm:text-xl font-extrabold text-zinc-950 tracking-tight">สัญญาจ้างการแสดงดนตรีสด</div>
-                                <div class="text-xs font-semibold text-zinc-600">LIVE MUSIC PERFORMANCE AGREEMENT • วงดนตรี ${state.bandName}</div>
+                                <div class="text-xs font-semibold text-zinc-600 mt-0.5">LIVE MUSIC PERFORMANCE AGREEMENT</div>
+                                <div class="text-[11px] font-bold text-amber-700 mt-0.5">วงดนตรี ${state.bandName}</div>
                             </div>
                             <div class="text-right text-xs">
-                                <span style="background-color:#e0f2fe; color:#075985;" class="px-2.5 py-1 rounded font-bold">CONTRACT</span>
-                                <div class="font-mono font-bold text-zinc-900 mt-1.5">เลขที่: ${activeDocNo}</div>
-                                <div class="text-zinc-600 mt-0.5">วันที่: ${todayTH}</div>
+                                <span style="background-color:#e0f2fe; color:#075985;" class="px-2.5 py-1 rounded font-bold tracking-wider">CONTRACT</span>
+                                <div class="font-mono font-bold text-zinc-950 mt-2">เลขที่สัญญา: ${activeDocNo}</div>
+                                <div class="text-zinc-600 mt-0.5">วันที่ทำสัญญา: ${todayTH}</div>
+                                <div class="text-zinc-500 text-[11px] mt-0.5">อ้างอิงใบเสนอราคา: <span class="font-mono">${d.docNoQuotation}</span></div>
                             </div>
                         </div>
-                        <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-3.5 rounded-xl border space-y-2 text-zinc-800">
+
+                        <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-4 rounded-xl border space-y-2 text-zinc-800">
                             <p>สัญญาฉบับนี้ทำขึ้น ณ วันที่ <span class="font-bold text-zinc-950">${todayTH}</span> ระหว่าง:</p>
-                            <p><span class="font-bold text-zinc-950">1. ผู้ว่าจ้าง:</span> <span class="font-bold underline">${d.clientName}</span> (เลขผู้เสียภาษี: ${d.taxId}) ที่อยู่: ${d.address}</p>
-                            <p><span class="font-bold text-zinc-950">2. ผู้รับจ้าง:</span> <span class="font-bold underline">${d.payeeFullName}</span> ตัวแทนวงดนตรี <span class="font-bold text-zinc-950">"${state.bandName}"</span></p>
+                            <p class="pl-2"><span class="font-bold text-zinc-950">1. ผู้ว่าจ้าง:</span> <span class="font-bold underline">${d.clientName}</span> (เลขประจำตัวผู้เสียภาษี: <span class="font-mono">${d.taxId}</span>)<br>
+                               <span class="text-zinc-600 text-[11px]">ที่อยู่: ${d.address} ซึ่งต่อไปในสัญญานี้เรียกว่า <strong>"ผู้ว่าจ้าง"</strong> ฝ่ายหนึ่ง</span></p>
+                            <p class="pl-2"><span class="font-bold text-zinc-950">2. ผู้รับจ้าง:</span> <span class="font-bold underline">${d.payeeFullName}</span> ในฐานะตัวแทนวงดนตรี <span class="font-bold text-zinc-950">"${state.bandName}"</span><br>
+                               <span class="text-zinc-600 text-[11px]">ซึ่งต่อไปในสัญญานี้เรียกว่า <strong>"ผู้รับจ้าง"</strong> อีกฝ่ายหนึ่ง</span></p>
+                            <p class="pt-1">ทั้งสองฝ่ายได้ตกลงทำสัญญาจ้างการแสดงดนตรีสด โดยมีข้อกำหนดและเงื่อนไขดังต่อไปนี้:</p>
                         </div>
-                        <div class="space-y-2 text-zinc-800">
+
+                        <div class="space-y-3 text-zinc-800">
                             <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 1. รายละเอียดการแสดง</div>
-                                <p class="pl-3">งาน "${d.eventName}" วันที่ <strong>${d.eventDate}</strong> เวลา <strong>${d.eventTime}</strong> สมาชิก: ${bandMembersSummary}</p>
+                                <div class="font-extrabold text-zinc-950">ข้อ 1. รายละเอียดการแสดงและหน้าที่ของผู้รับจ้าง</div>
+                                <p class="pl-3">ผู้ว่าจ้างตกลงว่าจ้าง และผู้รับจ้างตกลงรับจ้างทำการแสดงดนตรีสดในงาน <strong>"${d.eventName}"</strong> (ประเภทงาน: ${d.eventCategory} / สถานที่: ${d.venueType}) ณ วันที่ <strong>${d.eventDate}</strong> ช่วงเวลาการแสดง <strong>${d.eventTime}</strong> โดยมีรายชื่อสมาชิกผู้ร่วมแสดง ได้แก่ ${bandMembersSummary}</p>
+                                <p class="pl-3 mt-1">ผู้รับจ้างจะเดินทางมาถึงสถานที่แสดงล่วงหน้าอย่างน้อย 60 นาที เพื่อเตรียมอุปกรณ์และทดสอบระบบเสียง (Soundcheck) ให้พร้อมก่อนเวลาเริ่มการแสดงจริง</p>
                             </div>
+
                             <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 2. อัตราค่าจ้างและการชำระเงิน</div>
-                                <p class="pl-3">ยอดสุทธิ <strong>฿${fmtMoney(d.grandTotal)}</strong> (มัดจำ ${d.depositPct}% = <strong>฿${fmtMoney(d.depositAmount)}</strong> / คงเหลือ <strong>฿${fmtMoney(d.remainingAmount)}</strong>)</p>
-                                <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="ml-3 mt-1.5 p-2.5 rounded-lg border text-xs">
-                                    ธนาคาร <strong>${d.payeeBankName}</strong> • เลขบัญชี <strong class="font-mono">${d.payeeBankAccount}</strong> • ชื่อบัญชี <strong>${d.payeeFullName}</strong>
+                                <div class="font-extrabold text-zinc-950">ข้อ 2. อัตราค่าจ้าง เงื่อนไขการชำระเงิน และบัญชีรับโอน</div>
+                                ${paymentTermsHtml}
+                                <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="ml-3 mt-2 p-3 rounded-lg border text-xs space-y-0.5">
+                                    <div class="font-bold text-emerald-900">ช่องทางการโอนเงินชำระค่าจ้าง (Official Bank Account):</div>
+                                    <div>ธนาคาร: <strong>${d.payeeBankName}</strong> • เลขที่บัญชี: <strong class="font-mono text-sm text-emerald-900">${d.payeeBankAccount}</strong></div>
+                                    <div>ชื่อบัญชี: <strong>${d.payeeFullName}</strong></div>
                                 </div>
                             </div>
+
                             <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 3. การเลื่อน/ยกเลิกงาน และเหตุสุดวิสัย</div>
-                                <p class="pl-3">เงินมัดจำขอสงวนสิทธิ์ไม่คืนหากผู้ว่าจ้างยกเลิกงาน สามารถเลื่อนวันแสดงได้ล่วงหน้า 14 วันตามคิวว่างของวง</p>
+                                <div class="font-extrabold text-zinc-950">ข้อ 3. การจัดเตรียมสถานที่ ระบบเสียง และสิ่งอำนวยความสะดวก</div>
+                                <p class="pl-3">ผู้ว่าจ้างตกลงจัดเตรียมพื้นที่เวทีที่เหมาะสม ปลอดภัย มีหลังคาหรืออุปกรณ์ป้องกันแดด-ฝน (กรณีงานกลางแจ้ง) พร้อมระบบไฟฟ้าและระบบเสียง PA / มอนิเตอร์บนเวทีให้ครบถ้วนตามเอกสาร <strong>Tech Rider</strong> ของวง รวมถึงจัดเตรียมน้ำดื่มและอาหารว่างตามความเหมาะสมให้กับสมาชิกวงในระหว่างปฏิบัติงาน</p>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 4. การเลื่อนวันแสดง การยกเลิกงาน และเหตุสุดวิสัย</div>
+                                <ul class="list-disc pl-8 space-y-0.5">
+                                    <li>กรณีผู้ว่าจ้างมีความจำเป็นต้องยกเลิกงานไม่ว่าด้วยเหตุใดก็ตาม เงินมัดจำที่ชำระแล้วขอสงวนสิทธิ์ <strong>ไม่คืนในทุกกรณี</strong></li>
+                                    <li>กรณีต้องการเลื่อนวันแสดง ผู้ว่าจ้างสามารถแจ้งล่วงหน้าได้ไม่น้อยกว่า <strong>14 วัน</strong> ก่อนวันแสดงเดิม เพื่อเลือกวันแสดงใหม่ตามคิวว่างของผู้รับจ้าง</li>
+                                    <li>กรณีเกิดเหตุสุดวิสัย (เช่น ภัยธรรมชาติ อุบัติเหตุร้ายแรง หรือคำสั่งระงับกิจกรรมจากทางราชการ) ทั้งสองฝ่ายจะร่วมกันเจรจาเพื่อหาข้อสรุปร่วมกันอย่างเป็นธรรม</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 5. การเปลี่ยนแปลงเวลาการแสดงและค่าล่วงเวลา (Overtime)</div>
+                                <p class="pl-3">หากผู้ว่าจ้างประสงค์ให้วงดนตรีทำการแสดงเกินเวลาที่ระบุไว้ในข้อ 1 ผู้ว่าจ้างต้องแจ้งล่วงหน้าและได้รับความยินยอมจากผู้รับจ้างก่อน โดยอาจมีค่าบริการเพิ่มเติมตามอัตราที่ทั้งสองฝ่ายตกลงกัน ณ หน้างาน</p>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 6. ลิขสิทธิ์ การบันทึกภาพ/เสียง และการประชาสัมพันธ์</div>
+                                <p class="pl-3">ผู้ว่าจ้างอนุญาตให้ผู้รับจ้างบันทึกภาพนิ่งหรือวิดีโอสั้นๆ ระหว่างการแสดงเพื่อใช้ในการประชาสัมพันธ์ผลงานของวงได้ โดยไม่เปิดเผยข้อมูลส่วนตัวของผู้ร่วมงานที่ไม่ได้รับอนุญาต</p>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 7. ข้อตกลงทั่วไป</div>
+                                <p class="pl-3">สัญญานี้ทำขึ้นเป็นสองฉบับ มีข้อความถูกต้องตรงกัน ทั้งสองฝ่ายได้อ่านและเข้าใจข้อความในสัญญาโดยตลอดแล้ว จึงลงลายมือชื่อไว้เป็นหลักฐานต่อหน้าพยาน และต่างเก็บไว้ฝ่ายละหนึ่งฉบับ</p>
                             </div>
                         </div>
+
                         <div class="contract-no-break grid grid-cols-2 gap-6 pt-8 text-center text-xs text-zinc-900">
-                            <div>
-                                <div class="border-b border-zinc-500 mx-4 pt-8"></div>
-                                <div class="mt-1.5 font-semibold">ลงชื่อ ผู้ว่าจ้าง (${d.clientName})</div>
-                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ........../........../..........</div>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="border-b border-zinc-500 mx-4 pt-8"></div>
+                                    <div class="mt-1.5 font-bold">ลงชื่อ ผู้ว่าจ้าง</div>
+                                    <div class="text-[11px] text-zinc-600 mt-0.5">(${d.clientName})</div>
+                                    <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ........../........../..........</div>
+                                </div>
+                                <div>
+                                    <div class="border-b border-zinc-400 mx-8 pt-6"></div>
+                                    <div class="mt-1 text-[11px] text-zinc-600">ลงชื่อ พยาน (ฝ่ายผู้ว่าจ้าง)</div>
+                                </div>
                             </div>
-                            <div>
-                                <div class="border-b border-zinc-500 mx-4 pt-8"></div>
-                                <div class="mt-1.5 font-semibold">ลงชื่อ ผู้รับจ้าง (${d.payeeFullName})</div>
-                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ........../........../..........</div>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="border-b border-zinc-500 mx-4 pt-8"></div>
+                                    <div class="mt-1.5 font-bold">ลงชื่อ ผู้รับจ้าง</div>
+                                    <div class="text-[11px] text-zinc-600 mt-0.5">(${d.payeeFullName})</div>
+                                    <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ${todayTH}</div>
+                                </div>
+                                <div>
+                                    <div class="border-b border-zinc-400 mx-8 pt-6"></div>
+                                    <div class="mt-1 text-[11px] text-zinc-600">ลงชื่อ พยาน (ฝ่ายผู้รับจ้าง)</div>
+                                </div>
                             </div>
                         </div>
                     </div>
