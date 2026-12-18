@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" class="dark">
 <head>
@@ -377,7 +378,7 @@
                     <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
                 </div>
 
-                <!-- Selected Day Detail Panel (Mobile-Friendly) -->
+                <!-- Selected Day Detail Panel -->
                 <div id="calendar-selected-day-panel" class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5"></div>
             </div>
 
@@ -467,7 +468,7 @@
                         <button id="btn-fin-cards" onclick="setFinanceView('cards')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition">การ์ด &amp; รายการ</button>
                         <button id="btn-fin-calendar" onclick="setFinanceView('calendar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">ปฏิทินรายรับ</button>
                     </div>
-                    <button onclick="openGigModal(null, '', 'regular_extra')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                    <button onclick="openVenueModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
                         + เพิ่มร้านประจำ / ตั้งค่า
                     </button>
                 </div>
@@ -502,7 +503,7 @@
                 <div id="finance-pieces-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
 
-            <!-- Finance Visual Analytics Chart (Job Distribution & Income Mix) -->
+            <!-- Finance Visual Analytics Chart -->
             <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -640,7 +641,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg sm:text-xl font-extrabold text-white">ลูกค้า &amp; เอกสารงานจ้าง</h2>
-                    <p class="text-xs text-zinc-400">ออกใบเสนอราคา สัญญาจ้าง ใบแจ้งหนี้ ใบเสร็จรับเงิน และซิงค์ลงคิวงาน</p>
+                    <p class="text-xs text-zinc-400">ออกใบเสนอราคา สัญญาจ้าง ใบแจ้งหนี้/วางบิล ใบเสร็จรับเงิน พร้อมรันเลขเอกสารและซิงค์ลงคิวงาน</p>
                 </div>
                 <button onclick="openClientModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition self-start sm:self-auto">
                     <i data-lucide="user-plus" class="w-4 h-4 text-amber-400"></i> เพิ่มลูกค้า
@@ -650,7 +651,16 @@
             <!-- Document Generator + Preview -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-                    <h3 class="text-sm font-bold text-white">สร้างใบเสนอราคา &amp; ชุดเอกสาร</h3>
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="doc-form-heading" class="text-sm font-bold text-white">สร้างใบเสนอราคา &amp; ชุดเอกสาร</h3>
+                        <button type="button" id="doc-cancel-edit-btn" onclick="resetDocForm()" class="hidden text-[11px] font-semibold text-rose-300 hover:underline">ยกเลิกการแก้ไข</button>
+                    </div>
+                    <input type="hidden" id="doc-editing-id" value="">
+
+                    <div id="doc-editing-banner" class="hidden rounded-xl bg-amber-400/15 border border-amber-400/35 px-3 py-2 text-[11px] text-amber-200 flex items-center justify-between gap-2">
+                        <span>กำลังแก้ไขเอกสาร: <strong id="doc-editing-no-label" class="font-mono text-white"></strong></span>
+                    </div>
+
                     <div>
                         <label class="block text-xs text-zinc-400 mb-1">ดึงข้อมูลจากฐานลูกค้า (ถ้ามี)</label>
                         <select id="doc-client-select" onchange="fillDocFromClient()" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
@@ -688,7 +698,7 @@
                         </div>
                         <div>
                             <label class="block text-xs text-zinc-400 mb-1">ค่าแสดงหลัก (บาท)</label>
-                            <input id="doc-fee" oninput="renderContractDocument()" type="number" value="0" min="0" step="500" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                            <input id="doc-fee" oninput="renderContractDocument()" type="number" value="0" min="0" step="any" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 items-end">
@@ -702,11 +712,11 @@
                         </label>
                     </div>
 
-                    <!-- Payee Member Selection (For Contract & Invoice) -->
+                    <!-- Payee Member Selection -->
                     <div class="p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <label class="block text-xs font-bold text-amber-300">สมาชิกผู้รับเงิน / คู่สัญญาของทีมเรา</label>
-                            <span class="text-[10px] text-amber-200/80">ใช้ในสัญญาจ้าง &amp; ใบแจ้งหนี้</span>
+                            <span class="text-[10px] text-amber-200/80">ใช้ในเอกสารทั้ง 4 ฉบับ</span>
                         </div>
                         <select id="doc-payee-member-select" onchange="renderContractDocument()" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                             <option value="">-- เลือกสมาชิกผู้รับเงินของทีม --</option>
@@ -723,7 +733,7 @@
                         <div id="doc-extra-items-list" class="space-y-2"></div>
                     </div>
 
-                    <button type="button" onclick="saveDocumentRecord()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-xs transition">
+                    <button type="button" id="doc-save-btn" onclick="saveDocumentRecord()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-xs transition">
                         บันทึกสร้างชุดเอกสาร (4 ฉบับ)
                     </button>
                 </div>
@@ -734,20 +744,29 @@
                         <div class="inline-flex flex-wrap rounded-xl bg-surface-800 p-1 border border-white/10 gap-1">
                             <button type="button" data-doc-tab="quotation" onclick="setActiveDocumentPreviewTab('quotation')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-zinc-950 transition">1. ใบเสนอราคา</button>
                             <button type="button" data-doc-tab="contract" onclick="setActiveDocumentPreviewTab('contract')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">2. สัญญาจ้าง</button>
-                            <button type="button" data-doc-tab="invoice" onclick="setActiveDocumentPreviewTab('invoice')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">3. ใบแจ้งหนี้</button>
+                            <button type="button" data-doc-tab="invoice" onclick="setActiveDocumentPreviewTab('invoice')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">3. ใบแจ้งหนี้ / วางบิล</button>
                             <button type="button" data-doc-tab="receipt" onclick="setActiveDocumentPreviewTab('receipt')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">4. ใบเสร็จรับเงิน</button>
                         </div>
-                        <button type="button" onclick="printContractDocument()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5">
-                            <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i> พิมพ์ / PDF
+                        <button type="button" onclick="printContractDocument()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ / PDF (<span id="print-doc-no-badge" class="font-mono">QU</span>)
                         </button>
                     </div>
-                    <div id="print-area" style="background-color:#ffffff; color:#111827; color-scheme:light;" class="paper-light-locked rounded-2xl border border-zinc-200 p-5 sm:p-7 shadow-xl space-y-4 text-xs sm:text-sm"></div>
+                    <div id="print-area" style="background-color:#ffffff; color:#111827; color-scheme:light;" class="paper-light-locked rounded-2xl border border-zinc-200 p-6 sm:p-8 shadow-xl space-y-5 text-xs sm:text-sm"></div>
                 </div>
             </div>
 
             <!-- Saved Documents Tracker -->
             <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-                <h3 class="text-sm font-bold text-white">รายการติดตามสถานะเอกสาร &amp; ลงตารางคิว</h3>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">รายการติดตามสถานะเอกสาร &amp; ลงตารางคิว</h3>
+                        <p class="text-[11px] text-zinc-400">ค้นหาตามเลขที่เอกสาร (QU/CT/IV/RC) ชื่องาน หรือชื่อลูกค้า พร้อมกดแก้ไขและสั่งพิมพ์ได้ทันที</p>
+                    </div>
+                    <div class="relative w-full sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="doc-tracker-search" oninput="renderDocumentsTrackerOnly()" type="text" placeholder="ค้นหาเลขเอกสาร, ชื่องาน, ลูกค้า..." class="w-full bg-surface-800 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white">
+                    </div>
+                </div>
                 <div id="documents-tracker-list" class="space-y-3"></div>
             </div>
 
@@ -1232,12 +1251,12 @@
             currentMonthDate: new Date(),
             songReadyFilter: 'all',
             regularVenues: [
-                { id: 'v-1796776971530-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 1, pay: 5500, pieces: 5, time: '20:00 - 21.45', active: true },
-                { id: 'v-1796777016181-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 2, pay: 5500, pieces: 5, time: '20:30 - 22:00', active: true },
-                { id: 'v-1796777091352-0', name: 'YAKYAI', dayOfWeek: 3, pay: 6600, pieces: 5, time: '21:30 - 23:00', active: true },
-                { id: 'v-1796817486294-0', name: 'HEAVEN', dayOfWeek: 4, pay: 3000, pieces: 3, time: '22:30 - 00:00', active: true },
-                { id: 'v-1796776992540-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 5, pay: 5500, pieces: 5, time: '21:30 - 23:00', active: true },
-                { id: 'v-1796849043426-0', name: 'PREGO', dayOfWeek: 6, pay: 3000, pieces: 3, time: '18:30 - 21:30', active: true }
+                { id: 'v-1796777016181-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 2, time: '20:30 - 22:00', pay: 5500, pieces: 5, active: true },
+                { id: 'v-1796777091352-0', name: 'YAKYAI', dayOfWeek: 3, time: '21:30 - 23:00', pay: 6600, pieces: 5, active: true },
+                { id: 'v-1796817486294-0', name: 'HEAVEN', dayOfWeek: 4, time: '22:30 - 00:00', pay: 3000, pieces: 3, active: true },
+                { id: 'v-1796776992540-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 5, time: '21:30 - 23:00', pay: 5500, pieces: 5, active: true },
+                { id: 'v-1796849043426-0', name: 'PREGO', dayOfWeek: 6, time: '18:30 - 21:30', pay: 3000, pieces: 3, active: true },
+                { id: 'v-1796776971530-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 1, time: '20:00 - 21.45', pay: 5500, pieces: 5, active: true }
             ],
             venuePiecesMap: {},
             gigPiecesMap: {},
@@ -1245,20 +1264,32 @@
             recurringOverrides: {},
             oneOffGigs: [],
             songs: [
-                { id: 's2', title: 'Treasure', artist: 'Bruno Mars', key: 'Ab', bpm: 116, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/treasure' },
-                { id: 's9', title: 'Yellow', artist: 'Coldplay', key: 'B', bpm: 87, language: 'international', era: '2000s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/yellow' },
-                { id: 's10', title: 'ซ่อนกลิ่น', artist: 'Palmy', key: 'C#m', bpm: 82, language: 'thai', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%8B%E0%B9%88%E0%B8%AD%E0%B8%99%E0%B8%81%E0%B8%A5%E0%B8%B4%E0%B9%88%E0%B8%99' },
-                { id: 's14', title: 'โต๊ะริม', artist: 'Nont Tanont', key: 'A', bpm: 102, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B9%82%E0%B8%95%E0%B9%8A%E0%B8%B0%E0%B8%A3%E0%B8%B4%E0%B8%A1-melt' },
                 { id: 's19', title: 'Dancing Queen', artist: 'ABBA', key: 'A', bpm: 101, language: 'international', era: '70s-80s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/dancing-queen' },
                 { id: 's23', title: 'ดาวหางฮัลเลย์', artist: 'Slot Machine', key: 'Eb', bpm: 126, language: 'thai', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B8%AB%E0%B8%B2%E0%B8%87%E0%B8%AE%E0%B8%B1%E0%B8%A5%E0%B9%80%E0%B8%A5%E0%B8%A2%E0%B9%8C-halley-s-comet' },
                 { id: 's24', title: 'Creep', artist: 'Radiohead', key: 'G', bpm: 92, language: 'international', era: '90s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/creep' },
                 { id: 's16', title: 'Levitating', artist: 'Dua Lipa', key: 'Am', bpm: 103, language: 'international', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/levitating-audio' },
                 { id: 's4', title: 'Wonderwall', artist: 'Oasis', key: 'C', bpm: 87, language: 'international', era: '90s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/wonderwall' },
                 { id: 's1', title: 'วัดปะหล่ะ', artist: 'Test Me', key: 'E', bpm: 128, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9B%E0%B8%B0%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%B0-test-me' },
+                { id: 's2', title: 'Treasure', artist: 'Bruno Mars', key: 'Ab', bpm: 116, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/treasure' },
+                { id: 's14', title: 'โต๊ะริม', artist: 'Nont Tanont', key: 'A', bpm: 102, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B9%82%E0%B8%95%E0%B9%8A%E0%B8%B0%E0%B8%A3%E0%B8%B4%E0%B8%A1-melt' },
+                { id: 's9', title: 'Yellow', artist: 'Coldplay', key: 'B', bpm: 87, language: 'international', era: '2000s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/yellow' },
+                { id: 's10', title: 'ซ่อนกลิ่น', artist: 'Palmy', key: 'C#m', bpm: 82, language: 'thai', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%8B%E0%B9%88%E0%B8%AD%E0%B8%99%E0%B8%81%E0%B8%A5%E0%B8%B4%E0%B9%88%E0%B8%99' },
                 { id: 's26', title: 'Flowers', artist: 'Miley Cyrus', key: 'Am', bpm: 118, language: 'international', era: '2020s', ready: true, inBusk: false, buskUrl: '' },
                 { id: 's29', title: 'Rolling in the Deep', artist: 'Adele', key: 'Cm', bpm: 105, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/rolling-in-the-deep' }
             ],
-            members: [],
+            members: [
+                {
+                    id: 'm-1797579210864',
+                    name: 'นางสาว อภิชญา กมลเดช (บีม)',
+                    fullName: 'นางสาว อภิชญา กมลเดช',
+                    nickname: 'บีม',
+                    instruments: ['ร้องนำ (Vocal)'],
+                    role: 'ร้องนำ (Vocal)',
+                    bankName: 'ไทยพาณิชย์ (SCB)',
+                    bankAccount: '4301773766',
+                    monitor: ''
+                }
+            ],
             gear: [
                 { id: 'eq1', category: 'band', name: 'กีตาร์ไฟฟ้า & เอฟเฟกต์บอร์ด', qty: '2 ชุด', note: 'พร้อมสาย Jack และสายสำรอง' },
                 { id: 'eq2', category: 'band', name: 'กีตาร์โปร่ง + DI / Preamp', qty: '1 ชุด', note: 'พร้อมสาย Jack 6.3mm' },
@@ -1269,9 +1300,187 @@
                 { id: 'eq7', category: 'band', name: 'แท็บเล็ต / โน้ตเนื้อเพลง-คอร์ด & ที่ยึดขาตั้ง', qty: '2 ชุด', note: 'ชาร์จแบตเตอรี่เต็มก่อนเริ่มงาน' },
                 { id: 'eq8', category: 'band', name: 'ปลั๊กพ่วงรางไฟ & อะแดปเตอร์สำรอง', qty: '2 ชุด', note: 'สำหรับบอร์ดเอฟเฟกต์และอุปกรณ์บนเวที' }
             ],
-            crmContacts: [],
-            documentRecords: []
+            crmContacts: [
+                {
+                    id: 'c-1797578886878',
+                    name: 'บริษัท เดอะ บลู มูน จำกัด',
+                    contact: '',
+                    taxId: '0845567001510',
+                    address: 'บริษัท เดอะ บลู มูน จำกัด 218 ม.10 ต.หนองปรือ อ.บางละมุง จ.ชลบุรี 20150'
+                }
+            ],
+            documentRecords: [
+                {
+                    id: 'doc-1797579437384',
+                    docSeq: 3,
+                    docNoQuotation: 'QU-202612-003',
+                    docNoContract: 'CT-202612-003',
+                    docNoInvoice: 'IV-202612-003',
+                    docNoReceipt: 'RC-202612-003',
+                    clientName: 'บริษัท เดอะ บลู มูน จำกัด',
+                    taxId: '0845567001510',
+                    address: 'บริษัท เดอะ บลู มูน จำกัด 218 ม.10 ต.หนองปรือ อ.บางละมุง จ.ชลบุรี 20150',
+                    eventName: 'งานดนตรีสดโรงแรม',
+                    eventDate: '2026-12-22',
+                    eventTime: '21:00 - 23.00',
+                    baseFee: 6185.57,
+                    extrasTotal: 0,
+                    subTotal: 6185.57,
+                    vatEnabled: false,
+                    vatAmount: 0,
+                    grandTotal: 6185.57,
+                    depositPct: 0,
+                    depositAmount: 0,
+                    remainingAmount: 6185.57,
+                    payeeMemberId: 'm-1797579210864',
+                    payeeFullName: 'นางสาว อภิชญา กมลเดช',
+                    payeeNickname: 'บีม',
+                    payeeBankName: 'ไทยพาณิชย์ (SCB)',
+                    payeeBankAccount: '4301773766',
+                    extraItems: [],
+                    statusQuotation: 'ส่งลูกค้าแล้ว',
+                    statusContract: 'รอส่ง',
+                    statusInvoice: 'รอส่ง',
+                    statusReceipt: 'รอส่ง'
+                },
+                {
+                    id: 'doc-1797578972231',
+                    docSeq: 2,
+                    docNoQuotation: 'QU-202612-002',
+                    docNoContract: 'CT-202612-002',
+                    docNoInvoice: 'IV-202612-002',
+                    docNoReceipt: 'RC-202612-002',
+                    clientName: 'บริษัท เดอะ บลู มูน จำกัด',
+                    taxId: '0845567001510',
+                    address: 'บริษัท เดอะ บลู มูน จำกัด 218 ม.10 ต.หนองปรือ อ.บางละมุง จ.ชลบุรี 20150',
+                    eventName: 'งานดนตรีสดโรงแรม',
+                    eventDate: '2026-12-22',
+                    eventTime: '21:00 - 23.00',
+                    baseFee: 6185.57,
+                    extrasTotal: 0,
+                    subTotal: 6185.57,
+                    vatEnabled: false,
+                    vatAmount: 0,
+                    grandTotal: 6185.57,
+                    depositPct: 0,
+                    depositAmount: 0,
+                    remainingAmount: 6185.57,
+                    payeeMemberId: '',
+                    payeeFullName: 'ยังไม่ได้ระบุสมาชิกผู้รับเงิน',
+                    payeeNickname: '',
+                    payeeBankName: '-',
+                    payeeBankAccount: '-',
+                    extraItems: [],
+                    statusQuotation: 'ส่งลูกค้าแล้ว',
+                    statusContract: 'รอส่ง',
+                    statusInvoice: 'รอส่ง',
+                    statusReceipt: 'รอส่ง'
+                },
+                {
+                    id: 'doc-1797578956446',
+                    docSeq: 1,
+                    docNoQuotation: 'QU-202612-001',
+                    docNoContract: 'CT-202612-001',
+                    docNoInvoice: 'IV-202612-001',
+                    docNoReceipt: 'RC-202612-001',
+                    clientName: 'บริษัท เดอะ บลู มูน จำกัด',
+                    taxId: '0845567001510',
+                    address: 'บริษัท เดอะ บลู มูน จำกัด 218 ม.10 ต.หนองปรือ อ.บางละมุง จ.ชลบุรี 20150',
+                    eventName: 'งานดนตรีสดโรงแรม',
+                    eventDate: '2026-12-22',
+                    eventTime: '21:00 - 23.00',
+                    baseFee: 6185.57,
+                    extrasTotal: 0,
+                    subTotal: 6185.57,
+                    vatEnabled: true,
+                    vatAmount: 433,
+                    grandTotal: 6618.57,
+                    depositPct: 0,
+                    depositAmount: 0,
+                    remainingAmount: 6618.57,
+                    payeeMemberId: '',
+                    payeeFullName: 'ยังไม่ได้ระบุสมาชิกผู้รับเงิน',
+                    payeeNickname: '',
+                    payeeBankName: '-',
+                    payeeBankAccount: '-',
+                    extraItems: [],
+                    statusQuotation: 'ยกเลิก',
+                    statusContract: 'รอส่ง',
+                    statusInvoice: 'รอส่ง',
+                    statusReceipt: 'รอส่ง'
+                }
+            ]
         };
+
+        // Format money cleanly with 2 decimals only if needed
+        function fmtMoney(n) {
+            const val = Number(n || 0);
+            if (Math.abs(val - Math.round(val)) < 0.005) {
+                return Math.round(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Document Numbering Helpers
+        function getDocMonthKey(dateStr) {
+            const d = dateStr || formatDateISO(new Date());
+            const parts = d.split('-');
+            if (parts.length >= 2) return `${parts[0]}${parts[1]}`;
+            const now = new Date();
+            return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function ensureAllDocNumbers() {
+            const counterByMonth = {};
+            const sorted = [...state.documentRecords].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+            sorted.forEach((rec) => {
+                const mk = getDocMonthKey(rec.eventDate);
+                if (!counterByMonth[mk]) counterByMonth[mk] = 0;
+                if (!rec.docNoQuotation) {
+                    counterByMonth[mk] += 1;
+                    const seqStr = String(counterByMonth[mk]).padStart(3, '0');
+                    rec.docSeq = counterByMonth[mk];
+                    rec.docNoQuotation = `QU-${mk}-${seqStr}`;
+                    rec.docNoContract = `CT-${mk}-${seqStr}`;
+                    rec.docNoInvoice = `IV-${mk}-${seqStr}`;
+                    rec.docNoReceipt = `RC-${mk}-${seqStr}`;
+                } else {
+                    const match = String(rec.docNoQuotation).match(/-(\d+)$/);
+                    if (match) {
+                        const num = Number(match[1]);
+                        if (num > counterByMonth[mk]) counterByMonth[mk] = num;
+                    }
+                }
+            });
+        }
+
+        function getNextDocNumbers(dateStr) {
+            const mk = getDocMonthKey(dateStr);
+            let maxSeq = 0;
+            state.documentRecords.forEach((rec) => {
+                const no = String(rec.docNoQuotation || '');
+                if (no.startsWith(`QU-${mk}-`)) {
+                    const m = no.match(/-(\d+)$/);
+                    if (m && Number(m[1]) > maxSeq) maxSeq = Number(m[1]);
+                }
+            });
+            const nextSeq = maxSeq + 1;
+            const seqStr = String(nextSeq).padStart(3, '0');
+            return {
+                docSeq: nextSeq,
+                docNoQuotation: `QU-${mk}-${seqStr}`,
+                docNoContract: `CT-${mk}-${seqStr}`,
+                docNoInvoice: `IV-${mk}-${seqStr}`,
+                docNoReceipt: `RC-${mk}-${seqStr}`
+            };
+        }
+
+        function getActiveDocNumber(d, docType) {
+            if (docType === 'contract') return d.docNoContract || 'CT-001';
+            if (docType === 'invoice') return d.docNoInvoice || 'IV-001';
+            if (docType === 'receipt') return d.docNoReceipt || 'RC-001';
+            return d.docNoQuotation || 'QU-001';
+        }
 
         function refreshIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1306,28 +1515,6 @@
             const parsed = Number(rawValue);
             if (Number.isFinite(parsed) && parsed >= 1) return Math.round(parsed);
             return getDefaultBandPieces();
-        }
-
-        function loadScheduleMetaCache() {
-            try {
-                const raw = localStorage.getItem(LOCAL_META_STORAGE_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed === 'object') {
-                    if (parsed.venuePiecesMap && typeof parsed.venuePiecesMap === 'object') {
-                        state.venuePiecesMap = parsed.venuePiecesMap;
-                    }
-                    if (parsed.gigPiecesMap && typeof parsed.gigPiecesMap === 'object') {
-                        state.gigPiecesMap = parsed.gigPiecesMap;
-                    }
-                    if (parsed.recurringOverrides && typeof parsed.recurringOverrides === 'object') {
-                        state.recurringOverrides = parsed.recurringOverrides;
-                    }
-                    if (Array.isArray(parsed.pausedRecurringKeys)) {
-                        state.pausedRecurringKeys = parsed.pausedRecurringKeys;
-                    }
-                }
-            } catch (_) {}
         }
 
         function persistScheduleMetaCache() {
@@ -1485,7 +1672,7 @@
             showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อยแล้ว');
         }
 
-        // Supabase Helpers (Safe against missing optional columns)
+        // Supabase Helpers
         function setSyncPill(ok, text) {
             const pill = document.getElementById('supabase-sync-pill');
             const dot = document.getElementById('supabase-sync-dot');
@@ -1756,12 +1943,18 @@
                         taxId: r.tax_id || '',
                         address: r.address || ''
                     }));
+                } else if (state.crmContacts.length) {
+                    await upsertRowsToSupabase('clients', state.crmContacts.map(mapClientToRow));
                 }
 
                 if (Array.isArray(dRes.data) && dRes.data.length) {
                     state.documentRecords = dRes.data
                         .map((r) => r.payload)
                         .filter((p) => p && typeof p === 'object');
+                    ensureAllDocNumbers();
+                } else if (state.documentRecords.length) {
+                    ensureAllDocNumbers();
+                    await upsertRowsToSupabase('documents', state.documentRecords.map(mapDocToRow));
                 }
 
                 persistScheduleMetaCache();
@@ -1857,6 +2050,23 @@
             renderSchedule();
         }
 
+        function setFinanceView(mode) {
+            state.financeViewMode = mode;
+            const btnCards = document.getElementById('btn-fin-cards');
+            const btnCal = document.getElementById('btn-fin-calendar');
+            if (btnCards) {
+                btnCards.className = mode === 'cards'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition';
+            }
+            if (btnCal) {
+                btnCal.className = mode === 'calendar'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition';
+            }
+            renderFinance();
+        }
+
         function toggleCalendarTimeDisplay() {
             state.showCalendarTime = !state.showCalendarTime;
             renderSchedule();
@@ -1950,7 +2160,6 @@
             return checked ? checked.value : 'single';
         }
 
-        // Gig CRUD (with Single Day vs All Recurring Scope & Event Confirmation Rule)
         function openGigModal(ev = null, presetDate = '', presetType = 'event') {
             const isRecurring = Boolean(ev && ev.isRecurring);
             const isExisting = Boolean(ev);
@@ -1966,7 +2175,6 @@
             document.getElementById('gig-title').value = ev ? ev.title : '';
             document.getElementById('gig-date').value = initialDateStr;
 
-            // Pre-check weekday matching the selected date when creating a new recurring venue
             const [iy, im, id] = initialDateStr.split('-').map(Number);
             const defaultDow = (iy && im && id) ? new Date(iy, im - 1, id).getDay() : 5;
             document.querySelectorAll('input[name="gig-regular-days"]').forEach((cb) => {
@@ -2037,16 +2245,10 @@
             const isCreatingNew = !editId && !recVenueId && !isRecurring;
 
             const warnBox = document.getElementById('gig-event-warning-box');
-            if (warnBox) {
-                const showWarn = typeVal === 'event';
-                warnBox.classList.toggle('hidden', !showWarn);
-            }
+            if (warnBox) warnBox.classList.toggle('hidden', typeVal !== 'event');
 
             const regDaysBox = document.getElementById('gig-regular-days-box');
-            if (regDaysBox) {
-                const showRegDays = isCreatingNew && typeVal === 'regular_extra';
-                regDaysBox.classList.toggle('hidden', !showRegDays);
-            }
+            if (regDaysBox) regDaysBox.classList.toggle('hidden', !(isCreatingNew && typeVal === 'regular_extra'));
             refreshIcons();
         }
 
@@ -2086,7 +2288,6 @@
             if (recVenueId && recDate) {
                 const scope = getSelectedRecurringScope();
                 if (type !== 'regular_extra') {
-                    // เปลี่ยนประเภทจากงานร้านประจำเป็น EVENT / ซ้อมวง / งานแทน
                     const key = `${recVenueId}__${recDate}`;
                     if (scope === 'all') {
                         state.regularVenues = state.regularVenues.filter((v) => v.id !== recVenueId);
@@ -2103,7 +2304,7 @@
                     upsertRowsToSupabase('gigs', [mapGigToRow(convertedGig)]);
                     showToast(isConfirmed
                         ? `เปลี่ยนประเภทคิว "${title}" เรียบร้อยแล้ว`
-                        : `เปลี่ยนเป็น EVENT "${title}" (ยังไม่คอนเฟิร์ม) แล้ว กรุณาออกใบเสนอราคาในหน้าเอกสาร`);
+                        : `เปลี่ยนเป็น EVENT "${title}" (ยังไม่คอนเฟิร์ม) แล้ว`);
                 } else if (scope === 'all') {
                     const venueObj = state.regularVenues.find((v) => v.id === recVenueId);
                     if (venueObj) {
@@ -2162,7 +2363,7 @@
                     upsertRowsToSupabase('gigs', [mapGigToRow(created)]);
                     showToast(isConfirmed
                         ? `เพิ่มคิว "${title}" (${pieces} ชิ้น) แล้ว`
-                        : `ลงคิว EVENT "${title}" แบบสีแดง "ยังไม่คอนเฟิร์ม" แล้ว (กรุณาออกใบเสนอราคาและจบใบแจ้งหนี้ในหน้าเอกสาร)`);
+                        : `ลงคิว EVENT "${title}" แบบสีแดง "ยังไม่คอนเฟิร์ม" แล้ว`);
                 }
             }
 
@@ -2417,15 +2618,34 @@
         }
 
         function exportTechRiderPDF() {
+            const prevTitle = document.title;
+            document.title = `${state.bandName}_TechRider_${formatDateISO(new Date())}`;
             document.body.classList.add('printing-rider');
             const cleanup = () => {
                 document.body.classList.remove('printing-rider');
+                document.title = prevTitle;
             };
             window.addEventListener('afterprint', cleanup, { once: true });
             setTimeout(() => {
                 window.print();
-                setTimeout(cleanup, 1200);
+                setTimeout(cleanup, 1500);
             }, 60);
+        }
+
+        function printContractDocument() {
+            const d = getCurrentDocSummary();
+            const docNo = getActiveDocNumber(d, state.activeDocPreviewType || 'quotation');
+            const prevTitle = document.title;
+            document.title = `${docNo}_${state.bandName}`;
+            document.body.classList.remove('printing-rider');
+            const cleanup = () => {
+                document.title = prevTitle;
+            };
+            window.addEventListener('afterprint', cleanup, { once: true });
+            setTimeout(() => {
+                window.print();
+                setTimeout(cleanup, 1500);
+            }, 80);
         }
 
         function exportTechRiderJPEG() {
@@ -2545,7 +2765,7 @@
             box.innerHTML = docExtraItems.map((item) => `
                 <div class="flex items-center gap-2">
                     <input type="text" value="${item.label}" oninput="updateDocExtraItem('${item.id}', 'label', this.value)" placeholder="เช่น เพิ่มเครื่องเสียง" class="flex-1 bg-surface-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                    <input type="number" value="${item.amount}" oninput="updateDocExtraItem('${item.id}', 'amount', this.value)" placeholder="บาท" class="w-24 bg-surface-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white text-right">
+                    <input type="number" value="${item.amount}" oninput="updateDocExtraItem('${item.id}', 'amount', this.value)" placeholder="บาท" step="any" class="w-24 bg-surface-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white text-right">
                     <button type="button" onclick="removeDocExtraItem('${item.id}')" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
             `).join('');
@@ -2553,6 +2773,8 @@
         }
 
         function getCurrentDocSummary() {
+            const editingId = document.getElementById('doc-editing-id')?.value || '';
+            const editingRec = editingId ? state.documentRecords.find((r) => r.id === editingId) : null;
             const clientName = document.getElementById('doc-client-name')?.value.trim() || 'ชื่อผู้ว่าจ้าง';
             const taxId = document.getElementById('doc-client-taxid')?.value.trim() || '-';
             const address = document.getElementById('doc-client-address')?.value.trim() || '-';
@@ -2560,23 +2782,34 @@
             const eventDate = document.getElementById('doc-event-date')?.value || formatDateISO(new Date());
             const eventTime = document.getElementById('doc-event-time')?.value.trim() || '20:00 - 22:00';
             const baseFee = Number(document.getElementById('doc-fee')?.value || 0);
-            const depositPct = Number(document.getElementById('doc-deposit-pct')?.value || 50);
+            const depositPct = Number(document.getElementById('doc-deposit-pct')?.value || 0);
             const vatEnabled = Boolean(document.getElementById('doc-vat-enabled')?.checked);
             const payeeMemberId = document.getElementById('doc-payee-member-select')?.value || '';
             const payeeMember = state.members.find((m) => m.id === payeeMemberId) || state.members[0] || null;
-            const payeeFullName = payeeMember ? (payeeMember.fullName || payeeMember.name || '-') : 'ยังไม่ได้ระบุสมาชิกผู้รับเงิน';
-            const payeeNickname = payeeMember?.nickname || '';
-            const payeeBankName = payeeMember?.bankName || '-';
-            const payeeBankAccount = payeeMember?.bankAccount || '-';
+            const payeeFullName = payeeMember ? (payeeMember.fullName || payeeMember.name || '-') : (editingRec?.payeeFullName || 'ยังไม่ได้ระบุสมาชิกผู้รับเงิน');
+            const payeeNickname = payeeMember?.nickname || editingRec?.payeeNickname || '';
+            const payeeBankName = payeeMember?.bankName || editingRec?.payeeBankName || '-';
+            const payeeBankAccount = payeeMember?.bankAccount || editingRec?.payeeBankAccount || '-';
 
             const extrasTotal = docExtraItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
-            const subTotal = baseFee + extrasTotal;
-            const vatAmount = vatEnabled ? Math.round(subTotal * 0.07) : 0;
-            const grandTotal = subTotal + vatAmount;
-            const depositAmount = Math.round(grandTotal * (depositPct / 100));
-            const remainingAmount = Math.max(0, grandTotal - depositAmount);
+            const subTotal = Number((baseFee + extrasTotal).toFixed(2));
+            const vatAmount = vatEnabled ? Number((subTotal * 0.07).toFixed(2)) : 0;
+            const grandTotal = Number((subTotal + vatAmount).toFixed(2));
+            const depositAmount = Number((grandTotal * (depositPct / 100)).toFixed(2));
+            const remainingAmount = Number(Math.max(0, grandTotal - depositAmount).toFixed(2));
+
+            const numbers = editingRec
+                ? {
+                    docSeq: editingRec.docSeq,
+                    docNoQuotation: editingRec.docNoQuotation,
+                    docNoContract: editingRec.docNoContract,
+                    docNoInvoice: editingRec.docNoInvoice,
+                    docNoReceipt: editingRec.docNoReceipt
+                }
+                : getNextDocNumbers(eventDate);
 
             return {
+                ...numbers,
                 clientName,
                 taxId,
                 address,
@@ -2592,12 +2825,153 @@
                 depositPct,
                 depositAmount,
                 remainingAmount,
-                payeeMemberId: payeeMember ? payeeMember.id : '',
+                payeeMemberId: payeeMember ? payeeMember.id : (editingRec?.payeeMemberId || ''),
                 payeeFullName,
                 payeeNickname,
                 payeeBankName,
                 payeeBankAccount
             };
+        }
+
+        function resetDocForm() {
+            document.getElementById('doc-editing-id').value = '';
+            document.getElementById('doc-form-heading').textContent = 'สร้างใบเสนอราคา & ชุดเอกสาร';
+            document.getElementById('doc-cancel-edit-btn').classList.add('hidden');
+            document.getElementById('doc-editing-banner').classList.add('hidden');
+            document.getElementById('doc-save-btn').textContent = 'บันทึกสร้างชุดเอกสาร (4 ฉบับ)';
+            document.getElementById('doc-client-select').value = '';
+            document.getElementById('doc-client-name').value = '';
+            document.getElementById('doc-client-taxid').value = '';
+            document.getElementById('doc-client-address').value = '';
+            document.getElementById('doc-event-name').value = '';
+            document.getElementById('doc-event-date').value = formatDateISO(new Date());
+            document.getElementById('doc-event-time').value = '20:00 - 22:00';
+            document.getElementById('doc-fee').value = '0';
+            document.getElementById('doc-deposit-pct').value = '50';
+            document.getElementById('doc-vat-enabled').checked = false;
+            docExtraItems = [];
+            renderDocExtraItems();
+            renderContractDocument();
+        }
+
+        function loadDocRecordForEdit(docId, switchToPreviewType = null) {
+            const rec = state.documentRecords.find((r) => r.id === docId);
+            if (!rec) return;
+            document.getElementById('doc-editing-id').value = rec.id;
+            document.getElementById('doc-form-heading').textContent = 'แก้ไขชุดเอกสาร';
+            document.getElementById('doc-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('doc-editing-banner').classList.remove('hidden');
+            document.getElementById('doc-editing-no-label').textContent = rec.docNoQuotation || rec.id;
+            document.getElementById('doc-save-btn').textContent = 'บันทึกการแก้ไขเอกสาร';
+
+            document.getElementById('doc-client-name').value = rec.clientName || '';
+            document.getElementById('doc-client-taxid').value = rec.taxId && rec.taxId !== '-' ? rec.taxId : '';
+            document.getElementById('doc-client-address').value = rec.address && rec.address !== '-' ? rec.address : '';
+            document.getElementById('doc-event-name').value = rec.eventName || '';
+            document.getElementById('doc-event-date').value = rec.eventDate || formatDateISO(new Date());
+            document.getElementById('doc-event-time').value = rec.eventTime || '20:00 - 22:00';
+            document.getElementById('doc-fee').value = String(rec.baseFee ?? 0);
+            document.getElementById('doc-deposit-pct').value = String(rec.depositPct ?? 0);
+            document.getElementById('doc-vat-enabled').checked = Boolean(rec.vatEnabled);
+            document.getElementById('doc-payee-member-select').value = rec.payeeMemberId || '';
+
+            docExtraItems = Array.isArray(rec.extraItems)
+                ? rec.extraItems.map((x) => ({ ...x }))
+                : [];
+            renderDocExtraItems();
+
+            if (switchToPreviewType) {
+                setActiveDocumentPreviewTab(switchToPreviewType);
+            } else {
+                renderContractDocument();
+            }
+            document.getElementById('tab-documents').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`โหลดเอกสาร ${rec.docNoQuotation || ''} สำหรับแก้ไขแล้ว`);
+        }
+
+        function printSpecificDocRecord(docId, docType) {
+            loadDocRecordForEdit(docId, docType);
+            setTimeout(() => printContractDocument(), 120);
+        }
+
+        function saveDocumentRecord() {
+            const editingId = document.getElementById('doc-editing-id').value;
+            const d = getCurrentDocSummary();
+
+            if (editingId) {
+                const target = state.documentRecords.find((r) => r.id === editingId);
+                if (target) {
+                    Object.assign(target, {
+                        ...d,
+                        extraItems: docExtraItems.map((x) => ({ ...x }))
+                    });
+                    upsertRowsToSupabase('documents', [mapDocToRow(target)]);
+                    showToast(`บันทึกการแก้ไขเอกสาร ${target.docNoQuotation} เรียบร้อยแล้ว`);
+                }
+                resetDocForm();
+                renderDocuments();
+                return;
+            }
+
+            const record = {
+                id: `doc-${Date.now()}`,
+                createdAt: new Date().toISOString(),
+                ...d,
+                extraItems: docExtraItems.map((x) => ({ ...x })),
+                statusQuotation: 'ส่งลูกค้าแล้ว',
+                statusContract: 'รอส่ง',
+                statusInvoice: 'รอส่ง',
+                statusReceipt: 'รอส่ง'
+            };
+            state.documentRecords.unshift(record);
+            upsertRowsToSupabase('documents', [mapDocToRow(record)]);
+            resetDocForm();
+            renderDocuments();
+            showToast(`สร้างชุดเอกสาร ${record.docNoQuotation} (4 ฉบับ) เรียบร้อยแล้ว`);
+        }
+
+        function updateDocRecordStatus(docId, field, value) {
+            const rec = state.documentRecords.find((r) => r.id === docId);
+            if (!rec) return;
+            rec[field] = value;
+
+            if (field === 'statusInvoice' && value === 'ลงตารางคิว (วางมัดจำ)') {
+                const existing = state.oneOffGigs.find((g) => g.sourceDocRecordId === rec.id);
+                if (!existing) {
+                    const newGig = {
+                        id: `g-doc-${Date.now()}`,
+                        title: rec.eventName || rec.clientName,
+                        date: rec.eventDate || formatDateISO(new Date()),
+                        type: 'event',
+                        time: rec.eventTime || '20:00 - 22:00',
+                        pay: Number(rec.grandTotal || 0),
+                        pieces: getDefaultBandPieces(),
+                        location: rec.address || '',
+                        sourceDocRecordId: rec.id,
+                        confirmed: true
+                    };
+                    state.oneOffGigs.push(newGig);
+                    persistScheduleMetaCache();
+                    upsertRowsToSupabase('gigs', [mapGigToRow(newGig)]);
+                    showToast(`ลงตารางคิว EVENT "${newGig.title}" และยืนยันแล้ว!`);
+                } else {
+                    existing.confirmed = true;
+                    upsertRowsToSupabase('gigs', [mapGigToRow(existing)]);
+                }
+            }
+
+            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
+            renderAll();
+        }
+
+        function deleteDocRecord(docId) {
+            state.documentRecords = state.documentRecords.filter((r) => r.id !== docId);
+            deleteRowFromSupabase('documents', docId);
+            if (document.getElementById('doc-editing-id').value === docId) {
+                resetDocForm();
+            }
+            renderDocuments();
+            showToast('ลบชุดเอกสารแล้ว');
         }
 
         function setActiveDocumentPreviewTab(docType) {
@@ -2626,37 +3000,50 @@
 
         function buildDocLineItemsTableHTML(d) {
             return `
-                <table class="w-full text-left border-collapse text-xs text-zinc-800">
+                <table class="w-full text-left border-collapse text-xs text-zinc-800 border border-zinc-200 rounded-lg overflow-hidden">
                     <thead>
-                        <tr class="border-b border-zinc-300 text-zinc-700">
-                            <th class="py-2">รายการ</th>
-                            <th class="py-2 text-right">จำนวนเงิน (บาท)</th>
+                        <tr style="background-color:#18181b; color:#ffffff;">
+                            <th class="py-2.5 px-3 w-12 text-center font-bold">ลำดับ</th>
+                            <th class="py-2.5 px-3 font-bold">รายละเอียดรายการ (Description)</th>
+                            <th class="py-2.5 px-3 w-20 text-center font-bold">จำนวน</th>
+                            <th class="py-2.5 px-3 w-32 text-right font-bold">จำนวนเงิน (บาท)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-zinc-200">
                         <tr>
-                            <td class="py-2 text-zinc-900">ค่าแสดงดนตรีสด (${d.eventName})</td>
-                            <td class="py-2 text-right font-semibold text-zinc-900">${d.baseFee.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-center text-zinc-500">1</td>
+                            <td class="py-2.5 px-3">
+                                <div class="font-bold text-zinc-900">ค่าบริการการแสดงดนตรีสด (${d.eventName})</div>
+                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่แสดง: ${d.eventDate} • เวลา: ${d.eventTime}</div>
+                            </td>
+                            <td class="py-2.5 px-3 text-center text-zinc-700">1 งาน</td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-zinc-900">${fmtMoney(d.baseFee)}</td>
                         </tr>
-                        ${docExtraItems.map((ex) => `
+                        ${docExtraItems.map((ex, idx) => `
                             <tr>
-                                <td class="py-2 text-zinc-900">${ex.label || 'รายการเพิ่มเติม'}</td>
-                                <td class="py-2 text-right font-semibold text-zinc-900">${Number(ex.amount || 0).toLocaleString()}</td>
+                                <td class="py-2.5 px-3 text-center text-zinc-500">${idx + 2}</td>
+                                <td class="py-2.5 px-3 font-medium text-zinc-900">${ex.label || 'รายการเพิ่มเติม'}</td>
+                                <td class="py-2.5 px-3 text-center text-zinc-700">1</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-zinc-900">${fmtMoney(ex.amount)}</td>
                             </tr>
                         `).join('')}
                     </tbody>
                 </table>
-                <div style="background-color:#f4f4f5;" class="p-3 rounded-xl space-y-1 text-xs text-zinc-800">
-                    <div class="flex justify-between"><span>รวมเป็นเงิน</span><span>฿${d.subTotal.toLocaleString()}</span></div>
-                    ${d.vatEnabled ? `<div class="flex justify-between"><span>ภาษีมูลค่าเพิ่ม 7%</span><span>฿${d.vatAmount.toLocaleString()}</span></div>` : ''}
-                    <div class="flex justify-between font-extrabold text-sm text-zinc-950 pt-1 border-t border-zinc-300">
-                        <span>ยอดรวมสุทธิ</span><span>฿${d.grandTotal.toLocaleString()}</span>
-                    </div>
-                    <div class="flex justify-between text-emerald-700 font-semibold">
-                        <span>ยอดมัดจำจองคิว (${d.depositPct}%)</span><span>฿${d.depositAmount.toLocaleString()}</span>
-                    </div>
-                    <div class="flex justify-between text-zinc-700">
-                        <span>ยอดชำระส่วนที่เหลือวันแสดง</span><span>฿${d.remainingAmount.toLocaleString()}</span>
+                <div class="flex justify-end pt-1">
+                    <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="w-full sm:w-80 border rounded-xl p-3.5 space-y-1.5 text-xs text-zinc-800">
+                        <div class="flex justify-between"><span>รวมเป็นเงิน (Subtotal)</span><span class="font-semibold">฿${fmtMoney(d.subTotal)}</span></div>
+                        ${d.vatEnabled ? `<div class="flex justify-between"><span>ภาษีมูลค่าเพิ่ม 7% (VAT)</span><span class="font-semibold">฿${fmtMoney(d.vatAmount)}</span></div>` : `<div class="flex justify-between text-zinc-500"><span>ภาษีมูลค่าเพิ่ม (VAT)</span><span>ไม่รวม VAT</span></div>`}
+                        <div class="flex justify-between font-extrabold text-sm text-zinc-950 pt-2 border-t border-zinc-300">
+                            <span>ยอดรวมสุทธิ (Grand Total)</span><span>฿${fmtMoney(d.grandTotal)}</span>
+                        </div>
+                        ${d.depositPct > 0 ? `
+                            <div class="flex justify-between text-emerald-700 font-semibold pt-1">
+                                <span>มัดจำจองคิว (${d.depositPct}%)</span><span>฿${fmtMoney(d.depositAmount)}</span>
+                            </div>
+                            <div class="flex justify-between text-zinc-700">
+                                <span>คงเหลือชำระวันแสดง</span><span>฿${fmtMoney(d.remainingAmount)}</span>
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
             `;
@@ -2670,156 +3057,61 @@
             const d = getCurrentDocSummary();
             updatePayeePreviewBox(d);
             const docType = state.activeDocPreviewType || 'quotation';
+            const activeDocNo = getActiveDocNumber(d, docType);
+            const printBadge = document.getElementById('print-doc-no-badge');
+            if (printBadge) printBadge.textContent = activeDocNo;
+            const todayTH = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
 
             if (docType === 'contract') {
-                const todayTH = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
                 const bandMembersSummary = state.members.length
                     ? state.members.map((m) => `${m.fullName || m.name}${m.nickname ? ` (${m.nickname})` : ''}`).join(', ')
                     : `นักดนตรีวง ${state.bandName} ตามรูปแบบวงที่ตกลง`;
 
                 area.innerHTML = `
                     <div style="background-color:#ffffff; color:#111827;" class="space-y-4 text-xs sm:text-[13px] leading-relaxed">
-                        <!-- PAGE 1: Header, Parties, Scope & Remuneration -->
-                        <div class="space-y-4">
-                            <div class="flex justify-between items-start border-b-2 border-zinc-800 pb-3">
-                                <div>
-                                    <div class="text-lg sm:text-xl font-extrabold text-zinc-950 tracking-tight">สัญญาจ้างการแสดงดนตรีสด</div>
-                                    <div class="text-xs font-semibold text-zinc-600">LIVE MUSIC PERFORMANCE AGREEMENT • วงดนตรี ${state.bandName}</div>
-                                </div>
-                                <div class="text-right text-xs">
-                                    <span style="background-color:#e0f2fe; color:#075985;" class="px-2.5 py-1 rounded font-bold">CONTRACT (ฉบับเต็ม)</span>
-                                    <div class="text-zinc-600 mt-1">ทำสัญญาวันที่: ${todayTH}</div>
-                                </div>
+                        <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-3">
+                            <div>
+                                <div class="text-lg sm:text-xl font-extrabold text-zinc-950 tracking-tight">สัญญาจ้างการแสดงดนตรีสด</div>
+                                <div class="text-xs font-semibold text-zinc-600">LIVE MUSIC PERFORMANCE AGREEMENT • วงดนตรี ${state.bandName}</div>
                             </div>
-
-                            <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-3.5 rounded-xl border space-y-2 text-zinc-800">
-                                <p>สัญญาฉบับนี้ทำขึ้น ณ วันที่ <span class="font-bold text-zinc-950">${todayTH}</span> ระหว่าง:</p>
-                                <p><span class="font-bold text-zinc-950">1. ผู้ว่าจ้าง:</span> <span class="font-bold underline">${d.clientName}</span> (เลขประจำตัวผู้เสียภาษี/บัตรประชาชน: ${d.taxId}) ที่อยู่ติดต่อ: ${d.address} ซึ่งต่อไปในสัญญานี้เรียกว่า <span class="font-bold">"ผู้ว่าจ้าง"</span> ฝ่ายหนึ่ง กับ</p>
-                                <p><span class="font-bold text-zinc-950">2. ผู้รับจ้าง:</span> <span class="font-bold underline">${d.payeeFullName}</span> ในฐานะหัวหน้าวง/ตัวแทนผู้มีอำนาจของวงดนตรี <span class="font-bold text-zinc-950">"${state.bandName}"</span> ซึ่งต่อไปในสัญญานี้เรียกว่า <span class="font-bold">"ผู้รับจ้าง"</span> อีกฝ่ายหนึ่ง</p>
-                                <p>โดยคู่สัญญาทั้งสองฝ่ายตกลงทำสัญญาว่าจ้างการแสดงดนตรีสด โดยมีข้อกำหนดและเงื่อนไขครบถ้วนดังต่อไปนี้:</p>
-                            </div>
-
-                            <div class="space-y-2.5 text-zinc-800">
-                                <div>
-                                    <div class="font-extrabold text-zinc-950">ข้อ 1. วัตถุประสงค์และรายละเอียดการแสดง (Scope of Performance)</div>
-                                    <p class="pl-3 mt-0.5">1.1 ผู้ว่าจ้างตกลงว่าจ้าง และผู้รับจ้างตกลงรับจ้างทำการแสดงดนตรีสดในงาน <span class="font-bold text-zinc-950">"${d.eventName}"</span> ณ สถานที่จัดงานตามที่อยู่ผู้ว่าจ้างหรือสถานที่ที่ระบุไว้ (${d.address})</p>
-                                    <p class="pl-3">1.2 กำหนดวันแสดงคือวันที่ <span class="font-bold text-zinc-950">${d.eventDate}</span> ช่วงเวลาการแสดง <span class="font-bold text-zinc-950">${d.eventTime}</span> (รวมเวลาพักเบรกระหว่างรอบตามมาตรฐานสากล รอบละประมาณ 45–60 นาที พัก 15 นาที หรือตามตกลงหน้างาน)</p>
-                                    <p class="pl-3">1.3 รูปแบบวงและสมาชิกที่ร่วมแสดง: <span class="font-semibold">${bandMembersSummary}</span></p>
-                                    <p class="pl-3">1.4 การเตรียมความพร้อมและ Soundcheck: ผู้รับจ้างจะเดินทางถึงสถานที่จัดงานล่วงหน้าไม่น้อยกว่า 60–90 นาทีก่อนเวลาเริ่มแสดง เพื่อติดตั้งอุปกรณ์และทดสอบเสียง (Soundcheck) โดยผู้ว่าจ้างต้องจัดเตรียมพื้นที่เวทีและระบบเสียงให้พร้อมก่อนเวลาดังกล่าว</p>
-                                </div>
-
-                                <div>
-                                    <div class="font-extrabold text-zinc-950">ข้อ 2. อัตราค่าจ้าง เงื่อนไขการชำระเงิน และบัญชีรับโอน (Remuneration &amp; Payment)</div>
-                                    <p class="pl-3 mt-0.5">2.1 คู่สัญญาตกลงอัตราค่าจ้างการแสดงรวมสุทธิเป็นจำนวนเงินทั้งสิ้น <span class="font-bold text-zinc-950">฿${d.grandTotal.toLocaleString()}</span> (แบ่งเป็นค่าแสดงหลัก ฿${d.baseFee.toLocaleString()}${d.extrasTotal > 0 ? `, รายการเพิ่มเติม ฿${d.extrasTotal.toLocaleString()}` : ''}${d.vatEnabled ? `, ภาษีมูลค่าเพิ่ม 7% ฿${d.vatAmount.toLocaleString()}` : ''})</p>
-                                    <p class="pl-3">2.2 <span class="font-bold">งวดที่ 1 (เงินมัดจำยืนยันคิวงาน ${d.depositPct}%):</span> ผู้ว่าจ้างตกลงชำระเงินมัดจำจำนวน <span class="font-bold text-emerald-800">฿${d.depositAmount.toLocaleString()}</span> ทันทีในวันทำสัญญาหรือภายใน 3 วันนับแต่วันทำสัญญา เพื่อล็อคคิวการแสดงอย่างเป็นทางการ หากไม่ชำระภายในกำหนด ผู้รับจ้างมีสิทธิ์ยกเลิกการจองคิวและรับงานอื่นแทนได้ทันที</p>
-                                    <p class="pl-3">2.3 <span class="font-bold">งวดที่ 2 (ยอดชำระส่วนที่เหลือ):</span> ผู้ว่าจ้างตกลงชำระเงินส่วนที่เหลือจำนวน <span class="font-bold text-zinc-950">฿${d.remainingAmount.toLocaleString()}</span> ให้ครบถ้วนภายในวันแสดงทันทีที่เสร็จสิ้นการแสดง (หรือก่อนขึ้นทำการแสดงตามที่ตกลง)</p>
-                                    <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="ml-3 mt-1.5 p-2.5 rounded-lg border text-xs">
-                                        <span class="font-bold text-emerald-900">ช่องทางรับชำระเงินของผู้รับจ้าง:</span> ธนาคาร <span class="font-bold">${d.payeeBankName}</span> • เลขที่บัญชี <span class="font-mono font-extrabold">${d.payeeBankAccount}</span> • ชื่อบัญชี <span class="font-bold">${d.payeeFullName}</span>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div class="font-extrabold text-zinc-950">ข้อ 3. การขอต่อเวลาการแสดง (Overtime)</div>
-                                    <p class="pl-3 mt-0.5">3.1 หากผู้ว่าจ้างประสงค์ให้ผู้รับจ้างทำการแสดงต่อเกินกว่าเวลาที่ระบุในข้อ 1.2 จะต้องแจ้งให้ผู้รับจ้างทราบล่วงหน้าก่อนจบการแสดงรอบสุดท้ายไม่น้อยกว่า 30 นาที และขึ้นอยู่กับดุลยพินิจและตารางงานถัดไปของผู้รับจ้าง</p>
-                                    <p class="pl-3">3.2 ค่าตอบแทนการแสดงล่วงเวลา (Overtime) ให้คิดอัตราเพิ่มเติมตามตกลงร่วมกันต่อชั่วโมง (เศษของชั่วโมงเกิน 15 นาทีนับเป็น 1 ชั่วโมง) และชำระเงินสดหรือโอนเข้าบัญชีผู้รับจ้างทันทีหลังจบการแสดง</p>
-                                </div>
+                            <div class="text-right text-xs">
+                                <span style="background-color:#e0f2fe; color:#075985;" class="px-2.5 py-1 rounded font-bold">CONTRACT</span>
+                                <div class="font-mono font-bold text-zinc-900 mt-1.5">เลขที่: ${activeDocNo}</div>
+                                <div class="text-zinc-600 mt-0.5">วันที่: ${todayTH}</div>
                             </div>
                         </div>
-
-                        <!-- PAGE 2: Stage, Technical Rider, Hospitality, Cancellation & Force Majeure -->
-                        <div class="contract-page-break space-y-3 text-zinc-800 border-t border-dashed border-zinc-300 pt-4">
-                            <div class="flex justify-between items-center text-[11px] text-zinc-500 pb-1 border-b border-zinc-200">
-                                <span>สัญญาจ้างการแสดงดนตรีสด — วง ${state.bandName} (ต่อ)</span>
-                                <span>หน้าที่ 2</span>
-                            </div>
-
+                        <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-3.5 rounded-xl border space-y-2 text-zinc-800">
+                            <p>สัญญาฉบับนี้ทำขึ้น ณ วันที่ <span class="font-bold text-zinc-950">${todayTH}</span> ระหว่าง:</p>
+                            <p><span class="font-bold text-zinc-950">1. ผู้ว่าจ้าง:</span> <span class="font-bold underline">${d.clientName}</span> (เลขผู้เสียภาษี: ${d.taxId}) ที่อยู่: ${d.address}</p>
+                            <p><span class="font-bold text-zinc-950">2. ผู้รับจ้าง:</span> <span class="font-bold underline">${d.payeeFullName}</span> ตัวแทนวงดนตรี <span class="font-bold text-zinc-950">"${state.bandName}"</span></p>
+                        </div>
+                        <div class="space-y-2 text-zinc-800">
                             <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 4. หน้าที่ของผู้ว่าจ้าง สถานที่ ระบบเสียง และสวัสดิการ (Venue &amp; Technical Rider)</div>
-                                <p class="pl-3 mt-0.5">4.1 <span class="font-semibold">อุปกรณ์ของวงดนตรีและระบบเสียงหน้างาน:</span> ผู้รับจ้างจะนำเครื่องดนตรีส่วนตัวมาเองตามรูปแบบวงที่ตกลง ส่วนระบบเครื่องเสียงหลัก (PA) ไมโครโฟน มอนิเตอร์เวที และอุปกรณ์ต่อพ่วงอื่นๆ ให้เป็นไปตามที่คู่สัญญาตกลงร่วมกันล่วงหน้า (หรือตามรายละเอียดในใบเสนอราคา / Technical Rider แนบท้าย)</p>
-                                <p class="pl-3">4.2 <span class="font-semibold">ความปลอดภัยของพื้นที่แสดงและระบบไฟฟ้า:</span> ผู้ว่าจ้างตกลงจัดเตรียมพื้นที่เวทีที่มั่นคงปลอดภัย ระบบไฟฟ้าที่ได้มาตรฐาน รวมถึงหลังคาหรือเต็นท์กันแดด/กันฝนที่เหมาะสมหากจัดงานกลางแจ้ง เพื่อความปลอดภัยของนักดนตรีและอุปกรณ์</p>
-                                <p class="pl-3">4.3 <span class="font-semibold">สิ่งอำนวยความสะดวกและสวัสดิการ:</span> ผู้ว่าจ้างตกลงอำนวยความสะดวกเรื่องพื้นที่พักคอยที่ปลอดภัยสำหรับเก็บอุปกรณ์ ที่จอดรถตามความเหมาะสม รวมถึงน้ำดื่มและอาหารรับรองสำหรับสมาชิกวงและทีมงานตามที่ตกลงกัน</p>
-                                <p class="pl-3">4.4 <span class="font-semibold">การประสานงานร่วมกับวงดนตรีหรือทีมงานอื่น:</span> หากในงานมีวงดนตรีหรือการแสดงอื่นร่วมเวที ผู้ว่าจ้างจะแจ้งให้ผู้รับจ้างทราบล่วงหน้าเพื่อวางแผนลำดับคิวและการสลับเซ็ตอุปกรณ์ (Changeover) ให้ราบรื่นและตรงตามเวลา</p>
+                                <div class="font-extrabold text-zinc-950">ข้อ 1. รายละเอียดการแสดง</div>
+                                <p class="pl-3">งาน "${d.eventName}" วันที่ <strong>${d.eventDate}</strong> เวลา <strong>${d.eventTime}</strong> สมาชิก: ${bandMembersSummary}</p>
                             </div>
-
                             <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 5. หน้าที่และความรับผิดชอบของผู้รับจ้าง (Band Obligations)</div>
-                                <p class="pl-3 mt-0.5">5.1 ผู้รับจ้างจะปฏิบัติหน้าที่ทำการแสดงด้วยความตั้งใจ รักษามาตรฐานทางดนตรี แต่งกายสุภาพเรียบร้อยหรือตามธีมงาน (Dress Code) ที่ตกลงร่วมกันล่วงหน้า</p>
-                                <p class="pl-3">5.2 ในกรณีที่สมาชิกคนใดคนหนึ่งของวงเกิดเหตุเจ็บป่วยกะทันหันหรือเหตุสุดวิสัยไม่สามารถเดินทางมาแสดงได้ ผู้รับจ้างมีสิทธิ์จัดหานักดนตรีทดแทนที่มีฝีมือและมาตรฐานทัดเทียมกันมาทำการแสดงแทนได้ โดยไม่ถือว่าเป็นการผิดสัญญา</p>
+                                <div class="font-extrabold text-zinc-950">ข้อ 2. อัตราค่าจ้างและการชำระเงิน</div>
+                                <p class="pl-3">ยอดสุทธิ <strong>฿${fmtMoney(d.grandTotal)}</strong> (มัดจำ ${d.depositPct}% = <strong>฿${fmtMoney(d.depositAmount)}</strong> / คงเหลือ <strong>฿${fmtMoney(d.remainingAmount)}</strong>)</p>
+                                <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="ml-3 mt-1.5 p-2.5 rounded-lg border text-xs">
+                                    ธนาคาร <strong>${d.payeeBankName}</strong> • เลขบัญชี <strong class="font-mono">${d.payeeBankAccount}</strong> • ชื่อบัญชี <strong>${d.payeeFullName}</strong>
+                                </div>
                             </div>
-
                             <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 6. การเลื่อนวันแสดง หรือการยกเลิกสัญญา (Postponement &amp; Cancellation)</div>
-                                <p class="pl-3 mt-0.5">6.1 <span class="font-bold">กรณีผู้ว่าจ้างขอยกเลิกงาน:</span> เงินมัดจำทั้งหมดที่ชำระแล้วในข้อ 2.2 ผู้รับจ้างขอสงวนสิทธิ์<span class="font-bold underline">ไม่คืนเงินมัดจำ</span>ทุกกรณี เพื่อชดเชยค่าเสียโอกาสในการรับงานอื่น นอกจากนี้ หากผู้ว่าจ้างแจ้งยกเลิกงานล่วงหน้าน้อยกว่า 14 วันก่อนวันแสดง ผู้ว่าจ้างตกลงชำระค่าชดเชยเพิ่มเติมให้ครบ 75% ของค่าจ้างสุทธิ และหากยกเลิกน้อยกว่า 7 วันก่อนวันแสดง ผู้ว่าจ้างตกลงชำระค่าจ้างเต็มจำนวน 100%</p>
-                                <p class="pl-3">6.2 <span class="font-bold">กรณีผู้ว่าจ้างขอเลื่อนวันแสดง:</span> ผู้ว่าจ้างต้องแจ้งเป็นลายลักษณ์อักษรล่วงหน้าไม่น้อยกว่า 14 วันก่อนวันแสดงเดิม โดยสามารถนำเงินมัดจำไปใช้กับวันแสดงใหม่ได้ 1 ครั้งภายในระยะเวลา 90 วัน ทั้งนี้ วันแสดงใหม่ต้องตรงกับวันที่ผู้รับจ้างยังมีคิวว่างอยู่เท่านั้น หากคิวไม่ว่างให้ถือเป็นการยกเลิกงานตามข้อ 6.1</p>
-                                <p class="pl-3">6.3 <span class="font-bold">กรณีผู้รับจ้างยกเลิกงานโดยไม่มีเหตุสุดวิสัย:</span> หากผู้รับจ้างไม่สามารถไปทำการแสดงได้โดยมิใช่ความผิดของผู้ว่าจ้างและมิใช่เหตุสุดวิสัย ผู้รับจ้างยินดีคืนเงินมัดจำที่ได้รับไปแล้วทั้งหมด 100% ให้แก่ผู้ว่าจ้างภายใน 7 วัน</p>
-                            </div>
-
-                            <div>
-                                <div class="font-extrabold text-zinc-950">ข้อ 7. เหตุสุดวิสัย ภัยธรรมชาติ ไฟฟ้าดับ และเหตุทะเลาะวิวาท (Force Majeure &amp; Safety)</div>
-                                <p class="pl-3 mt-0.5">7.1 หากผู้รับจ้างเดินทางถึงสถานที่จัดงานและพร้อมทำการแสดงแล้ว แต่ไม่สามารถเริ่มการแสดงได้หรือต้องยุติการแสดงกลางคัน อันเนื่องมาจากฝนตกหนัก พายุ ไฟฟ้าดับ ระบบเครื่องเสียงของสถานที่ขัดข้อง คำสั่งห้ามใช้เสียงของเจ้าหน้าที่รัฐ หรือเหตุการณ์ความไม่สงบ/ทะเลาะวิวาทภายในงาน ให้ถือว่าผู้รับจ้างได้ปฏิบัติหน้าที่ตามสัญญาครบถ้วนแล้ว และผู้ว่าจ้างยังคงต้องชำระค่าจ้างส่วนที่เหลือเต็มจำนวน</p>
-                                <p class="pl-3">7.2 หากเกิดเหตุการณ์รุนแรง ทะเลาะวิวาท ใช้อาวุธ หรือพฤติกรรมคุกคามที่เป็นอันตรายต่อชีวิต ร่างกาย หรือทรัพย์สินและเครื่องดนตรีของสมาชิกวง ผู้รับจ้างมีสิทธิ์หยุดการแสดงและเก็บอุปกรณ์ออกจากพื้นที่ได้ทันทีเพื่อความปลอดภัย โดยผู้ว่าจ้างยังคงต้องชำระค่าจ้างเต็มจำนวน และผู้ว่าจ้างตกลงรับผิดชอบค่าเสียหายต่อเครื่องดนตรีของผู้รับจ้างหากเกิดความเสียหายจากเหตุการณ์ในงาน</p>
+                                <div class="font-extrabold text-zinc-950">ข้อ 3. การเลื่อน/ยกเลิกงาน และเหตุสุดวิสัย</div>
+                                <p class="pl-3">เงินมัดจำขอสงวนสิทธิ์ไม่คืนหากผู้ว่าจ้างยกเลิกงาน สามารถเลื่อนวันแสดงได้ล่วงหน้า 14 วันตามคิวว่างของวง</p>
                             </div>
                         </div>
-
-                        <!-- PAGE 3: IP Rights, Confidentiality, Governing Law & Signatures -->
-                        <div class="contract-page-break space-y-4 text-zinc-800 border-t border-dashed border-zinc-300 pt-4">
-                            <div class="flex justify-between items-center text-[11px] text-zinc-500 pb-1 border-b border-zinc-200">
-                                <span>สัญญาจ้างการแสดงดนตรีสด — วง ${state.bandName} (ต่อ)</span>
-                                <span>หน้าที่ 3</span>
+                        <div class="contract-no-break grid grid-cols-2 gap-6 pt-8 text-center text-xs text-zinc-900">
+                            <div>
+                                <div class="border-b border-zinc-500 mx-4 pt-8"></div>
+                                <div class="mt-1.5 font-semibold">ลงชื่อ ผู้ว่าจ้าง (${d.clientName})</div>
+                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ........../........../..........</div>
                             </div>
-
-                            <div class="space-y-2.5">
-                                <div>
-                                    <div class="font-extrabold text-zinc-950">ข้อ 8. สิทธิในภาพถ่าย เสียงบันทึกการแสดง และลิขสิทธิ์ (Media &amp; Intellectual Property)</div>
-                                    <p class="pl-3 mt-0.5">8.1 ผู้ว่าจ้างสามารถบันทึกภาพนิ่งและวิดีโอบรรยากาศการแสดงเพื่อใช้ประชาสัมพันธ์งานหรือเผยแพร่ในสื่อโซเชียลมีเดียได้โดยไม่แสวงหากำไรเชิงพาณิชย์โดยตรง (เช่น การจำหน่ายแผ่นบันทึกการแสดงหรือขายลิขสิทธิ์ถ่ายทอดสด) เว้นแต่จะได้รับความยินยอมเป็นลายลักษณ์อักษรจากผู้รับจ้าง</p>
-                                    <p class="pl-3">8.2 ผู้รับจ้างมีสิทธิ์นำภาพถ่ายและคลิปวิดีโอบรรยากาศการแสดงสดของวงในงานไปใช้เผยแพร่เป็นผลงาน (Portfolio) และประชาสัมพันธ์วงดนตรีในช่องทางต่างๆ ของวงได้</p>
-                                    <p class="pl-3">8.3 ค่าลิขสิทธิ์เพลง (ถ้ามี) สำหรับการจัดงานหรือเปิดเผยแพร่ต่อสาธารณชนภายในสถานที่จัดงาน เป็นหน้าที่และความรับผิดชอบของผู้ว่าจ้างหรือเจ้าของสถานที่จัดงานในการดำเนินการขออนุญาตให้ถูกต้องตามกฎหมาย</p>
-                                </div>
-
-                                <div>
-                                    <div class="font-extrabold text-zinc-950">ข้อ 9. ภาษีและค่าธรรมเนียม (Taxes &amp; Withholding Tax)</div>
-                                    <p class="pl-3 mt-0.5">9.1 กรณีผู้ว่าจ้างเป็นนิติบุคคลและมีการหักภาษี ณ ที่จ่าย (3% หรือตามอัตราที่กฎหมายกำหนด) ผู้ว่าจ้างต้องออกหนังสือรับรองการหักภาษี ณ ที่จ่ายในนามของ <span class="font-bold">${d.payeeFullName}</span> และส่งมอบให้แก่ผู้รับจ้างในวันชำระเงิน</p>
-                                </div>
-
-                                <div>
-                                    <div class="font-extrabold text-zinc-950">ข้อ 10. การแก้ไขเปลี่ยนแปลงสัญญาและการบอกกล่าว (Amendments &amp; Notices)</div>
-                                    <p class="pl-3 mt-0.5">10.1 การแก้ไข เพิ่มเติม หรือเปลี่ยนแปลงเงื่อนไขใดๆ ในสัญญาฉบับนี้ จะมีผลสมบูรณ์ก็ต่อเมื่อได้ทำเป็นลายลักษณ์อักษรและลงลายมือชื่อของคู่สัญญาทั้งสองฝ่ายไว้เป็นสำคัญ</p>
-                                    <p class="pl-3">10.2 สัญญาฉบับนี้อยู่ภายใต้บังคับและการตีความตามกฎหมายแห่งราชอาณาจักรไทย</p>
-                                </div>
-                            </div>
-
-                            <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-3.5 rounded-xl border text-xs text-zinc-800">
-                                สัญญาฉบับนี้ทำขึ้นเป็นสองฉบับมีข้อความถูกต้องตรงกัน คู่สัญญาทั้งสองฝ่ายได้อ่านและเข้าใจข้อความในสัญญาฉบับนี้โดยตลอดดีแล้ว เห็นว่าถูกต้องตรงตามเจตนาทุกประการ จึงได้ลงลายมือชื่อไว้เป็นสำคัญต่อหน้าพยาน และต่างยึดถือไว้ฝ่ายละหนึ่งฉบับ
-                            </div>
-
-                            <div class="contract-no-break grid grid-cols-2 gap-6 pt-6 text-center text-xs text-zinc-900">
-                                <div class="space-y-8">
-                                    <div>
-                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
-                                        <div class="mt-1.5">ลงชื่อ ....................................................... ผู้ว่าจ้าง</div>
-                                        <div class="font-bold mt-0.5">( ${d.clientName} )</div>
-                                        <div class="text-[11px] text-zinc-600">วันที่ ........../........../..........</div>
-                                    </div>
-                                    <div>
-                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
-                                        <div class="mt-1.5">ลงชื่อ ....................................................... พยานฝ่ายผู้ว่าจ้าง</div>
-                                        <div class="mt-0.5">( ....................................................... )</div>
-                                    </div>
-                                </div>
-                                <div class="space-y-8">
-                                    <div>
-                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
-                                        <div class="mt-1.5">ลงชื่อ ....................................................... ผู้รับจ้าง</div>
-                                        <div class="font-bold mt-0.5">( ${d.payeeFullName} )</div>
-                                        <div class="text-[11px] text-zinc-600">ตัวแทนวงดนตรี ${state.bandName}</div>
-                                        <div class="text-[11px] text-zinc-600">วันที่ ........../........../..........</div>
-                                    </div>
-                                    <div>
-                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
-                                        <div class="mt-1.5">ลงชื่อ ....................................................... พยานฝ่ายผู้รับจ้าง</div>
-                                        <div class="mt-0.5">( ....................................................... )</div>
-                                    </div>
-                                </div>
+                            <div>
+                                <div class="border-b border-zinc-500 mx-4 pt-8"></div>
+                                <div class="mt-1.5 font-semibold">ลงชื่อ ผู้รับจ้าง (${d.payeeFullName})</div>
+                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ........../........../..........</div>
                             </div>
                         </div>
                     </div>
@@ -2829,38 +3121,62 @@
 
             if (docType === 'invoice') {
                 area.innerHTML = `
-                    <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
-                        <div class="flex justify-between items-start border-b border-zinc-200 pb-3">
+                    <div style="background-color:#ffffff; color:#111827;" class="space-y-5">
+                        <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-4">
                             <div>
-                                <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
-                                <div class="text-xs text-zinc-600">ใบแจ้งหนี้ / ใบวางบิล (INVOICE)</div>
+                                <div class="text-xl font-extrabold text-zinc-950 tracking-tight">${state.bandName}</div>
+                                <div class="text-xs font-semibold text-zinc-600 mt-0.5">ทีมนักดนตรีแสดงสดมืออาชีพ • Live Music Entertainment</div>
+                                <div class="text-[11px] text-zinc-500 mt-1">ผู้รับเงิน / ตัวแทนวง: ${d.payeeFullName}</div>
                             </div>
                             <div class="text-right">
-                                <span style="background-color:#fee2e2; color:#991b1b;" class="px-2.5 py-1 rounded font-bold text-xs">INVOICE</span>
-                                <div class="text-xs text-zinc-600 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                                <div class="text-lg font-extrabold text-zinc-950">ใบแจ้งหนี้ / ใบวางบิล</div>
+                                <div class="text-[11px] font-bold tracking-widest text-rose-700 uppercase">INVOICE / BILLING NOTE</div>
+                                <div class="mt-2 space-y-0.5 text-xs text-zinc-700">
+                                    <div>เลขที่เอกสาร: <strong class="font-mono text-zinc-950">${activeDocNo}</strong></div>
+                                    <div>วันที่ออกเอกสาร: <strong>${todayTH}</strong></div>
+                                    <div>อ้างอิงใบเสนอราคา: <strong class="font-mono">${d.docNoQuotation}</strong></div>
+                                </div>
                             </div>
                         </div>
-                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border text-xs">
-                            <div>
-                                <div class="text-[11px] font-bold text-zinc-500 uppercase">เรียกเก็บจาก (ผู้ว่าจ้าง)</div>
-                                <div class="font-bold text-zinc-900 mt-0.5">${d.clientName}</div>
-                                <div class="text-zinc-600">เลขผู้เสียภาษี: ${d.taxId}</div>
-                                <div class="text-zinc-600">ที่อยู่: ${d.address}</div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3.5 rounded-xl border space-y-1">
+                                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">เรียกเก็บจาก (Bill To)</div>
+                                <div class="font-extrabold text-zinc-950 text-sm">${d.clientName}</div>
+                                <div class="text-zinc-700">เลขประจำตัวผู้เสียภาษี: <span class="font-mono font-semibold">${d.taxId}</span></div>
+                                <div class="text-zinc-600 leading-relaxed">${d.address}</div>
                             </div>
-                            <div>
-                                <div class="text-[11px] font-bold text-zinc-500 uppercase">รายละเอียดงาน</div>
-                                <div class="font-bold text-zinc-900 mt-0.5">${d.eventName}</div>
-                                <div class="text-zinc-600">วัน-เวลา: ${d.eventDate} (${d.eventTime})</div>
+                            <div style="background-color:#fffbeb; border-color:#fde68a;" class="p-3.5 rounded-xl border space-y-1">
+                                <div class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">รายละเอียดงานแสดง (Event Info)</div>
+                                <div class="font-extrabold text-zinc-950 text-sm">${d.eventName}</div>
+                                <div class="text-zinc-700">วันที่แสดง: <strong>${d.eventDate}</strong></div>
+                                <div class="text-zinc-700">เวลาแสดง: <strong>${d.eventTime}</strong></div>
                             </div>
                         </div>
+
                         ${buildDocLineItemsTableHTML(d)}
-                        <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="p-3.5 rounded-xl border text-xs space-y-1 text-zinc-900">
-                            <div class="font-extrabold text-emerald-900">ข้อมูลบัญชีสำหรับโอนชำระเงิน (ทีม ${state.bandName})</div>
-                            <div>ชื่อ-นามสกุลผู้รับเงิน: <span class="font-bold">${d.payeeFullName}</span></div>
-                            <div>ธนาคาร: <span class="font-bold">${d.payeeBankName}</span> | เลขที่บัญชี: <span class="font-mono font-extrabold text-sm">${d.payeeBankAccount}</span></div>
+
+                        <div style="background-color:#ecfdf5; border-color:#6ee7b7;" class="p-4 rounded-xl border text-xs space-y-1 text-zinc-900">
+                            <div class="font-extrabold text-emerald-900 text-sm">ช่องทางการชำระเงิน (Payment Information)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <div>ชื่อบัญชี: <strong class="text-zinc-950">${d.payeeFullName}</strong></div>
+                                <div>ธนาคาร: <strong class="text-zinc-950">${d.payeeBankName}</strong></div>
+                                <div class="sm:col-span-2">เลขที่บัญชี: <strong class="font-mono text-base text-emerald-900">${d.payeeBankAccount}</strong></div>
+                            </div>
+                            <div class="text-[11px] text-emerald-800 pt-1">* กรุณาส่งหลักฐานการโอนเงิน (Slip) เพื่อยืนยันการชำระเงินและออกใบเสร็จรับเงิน</div>
                         </div>
-                        <div class="pt-4 text-right text-xs text-zinc-800">
-                            <div>ผู้วางบิล / ผู้รับเงิน: <span class="font-bold">${d.payeeFullName}</span> (วง ${state.bandName})</div>
+
+                        <div class="contract-no-break grid grid-cols-2 gap-6 pt-8 text-center text-xs text-zinc-900">
+                            <div>
+                                <div class="border-b border-zinc-400 mx-6 pt-8"></div>
+                                <div class="mt-1.5 font-semibold">ผู้รับวางบิล / ผู้ว่าจ้าง</div>
+                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ........../........../..........</div>
+                            </div>
+                            <div>
+                                <div class="border-b border-zinc-400 mx-6 pt-8"></div>
+                                <div class="mt-1.5 font-semibold">ผู้วางบิล / ตัวแทนวง (${d.payeeFullName})</div>
+                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ${todayTH}</div>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -2869,28 +3185,33 @@
 
             if (docType === 'receipt') {
                 area.innerHTML = `
-                    <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
-                        <div class="flex justify-between items-start border-b border-zinc-200 pb-3">
+                    <div style="background-color:#ffffff; color:#111827;" class="space-y-5">
+                        <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-4">
                             <div>
-                                <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
-                                <div class="text-xs text-zinc-600">ใบเสร็จรับเงิน (RECEIPT)</div>
+                                <div class="text-xl font-extrabold text-zinc-950">${state.bandName}</div>
+                                <div class="text-xs font-semibold text-zinc-600 mt-0.5">ใบเสร็จรับเงิน (RECEIPT)</div>
                             </div>
                             <div class="text-right">
                                 <span style="background-color:#dcfce7; color:#166534;" class="px-2.5 py-1 rounded font-bold text-xs">RECEIPT</span>
-                                <div class="text-xs text-zinc-600 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                                <div class="font-mono font-bold text-zinc-900 text-xs mt-1.5">เลขที่: ${activeDocNo}</div>
+                                <div class="text-xs text-zinc-600 mt-0.5">วันที่: ${todayTH}</div>
                             </div>
                         </div>
-                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3 rounded-xl border text-xs space-y-1">
-                            <div>ได้รับเงินจาก: <span class="font-bold text-zinc-900">${d.clientName}</span> (เลขผู้เสียภาษี: ${d.taxId})</div>
+                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3.5 rounded-xl border text-xs space-y-1">
+                            <div>ได้รับเงินจาก: <span class="font-bold text-zinc-950">${d.clientName}</span> (เลขผู้เสียภาษี: ${d.taxId})</div>
                             <div>ที่อยู่: <span class="text-zinc-700">${d.address}</span></div>
-                            <div>งานแสดง: <span class="font-bold text-zinc-900">${d.eventName}</span> (${d.eventDate} • ${d.eventTime})</div>
+                            <div>งานแสดง: <span class="font-bold text-zinc-950">${d.eventName}</span> (${d.eventDate} • ${d.eventTime})</div>
                         </div>
                         ${buildDocLineItemsTableHTML(d)}
-                        <div class="pt-4 flex justify-between items-end text-xs text-zinc-800">
-                            <div>โอนเข้าบัญชี: ${d.payeeBankName} (${d.payeeBankAccount})</div>
+                        <div class="contract-no-break pt-6 flex justify-between items-end text-xs text-zinc-800">
+                            <div>
+                                <div class="font-semibold text-zinc-900">ชำระโดย: โอนเข้าบัญชีธนาคาร</div>
+                                <div class="text-zinc-600">${d.payeeBankName} • เลขบัญชี <span class="font-mono">${d.payeeBankAccount}</span></div>
+                            </div>
                             <div class="text-center">
-                                <div class="border-b border-zinc-400 w-44 pb-4"></div>
-                                <div class="mt-1">ผู้รับเงิน: <span class="font-bold">${d.payeeFullName}</span></div>
+                                <div class="border-b border-zinc-400 w-52 pb-6"></div>
+                                <div class="mt-1.5 font-semibold">ผู้รับเงิน (${d.payeeFullName})</div>
+                                <div class="text-[11px] text-zinc-500 mt-0.5">วันที่ ${todayTH}</div>
                             </div>
                         </div>
                     </div>
@@ -2898,34 +3219,68 @@
                 return;
             }
 
-            // Default: Quotation
+            // Default: Professional Quotation WITH Signature Block
             area.innerHTML = `
-                <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
-                    <div class="flex justify-between items-start border-b border-zinc-200 pb-4">
+                <div style="background-color:#ffffff; color:#111827;" class="space-y-5">
+                    <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-4">
                         <div>
-                            <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
-                            <div class="text-xs text-zinc-600">ใบเสนอราคา / เอกสารการแสดงดนตรีสด</div>
+                            <div class="text-xl font-extrabold text-zinc-950 tracking-tight">${state.bandName}</div>
+                            <div class="text-xs font-semibold text-zinc-600 mt-0.5">ทีมนักดนตรีแสดงสดมืออาชีพ • Live Music Entertainment</div>
+                            <div class="text-[11px] text-zinc-500 mt-1">ผู้เสนอราคา / ตัวแทนวง: ${d.payeeFullName}</div>
                         </div>
                         <div class="text-right">
-                            <span style="background-color:#fef3c7; color:#92400e;" class="px-2.5 py-1 rounded font-bold text-xs">QUOTATION</span>
-                            <div class="text-xs text-zinc-600 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                            <div class="text-lg font-extrabold text-zinc-950">ใบเสนอราคา</div>
+                            <div class="text-[11px] font-bold tracking-widest text-amber-700 uppercase">QUOTATION</div>
+                            <div class="mt-2 space-y-0.5 text-xs text-zinc-700">
+                                <div>เลขที่เอกสาร: <strong class="font-mono text-zinc-950">${activeDocNo}</strong></div>
+                                <div>วันที่ออกเอกสาร: <strong>${todayTH}</strong></div>
+                                <div>ยืนราคาภายใน: <strong>15 วัน</strong></div>
+                            </div>
                         </div>
                     </div>
-                    <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border text-xs">
-                        <div>
-                            <div class="font-bold text-zinc-800">ผู้ว่าจ้าง: ${d.clientName}</div>
-                            <div class="text-zinc-600">เลขผู้เสียภาษี: ${d.taxId}</div>
-                            <div class="text-zinc-600">ที่อยู่: ${d.address}</div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3.5 rounded-xl border space-y-1">
+                            <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">ลูกค้า / ผู้ว่าจ้าง (Customer)</div>
+                            <div class="font-extrabold text-zinc-950 text-sm">${d.clientName}</div>
+                            <div class="text-zinc-700">เลขประจำตัวผู้เสียภาษี: <span class="font-mono font-semibold">${d.taxId}</span></div>
+                            <div class="text-zinc-600 leading-relaxed">${d.address}</div>
                         </div>
-                        <div>
-                            <div class="font-bold text-zinc-800">งาน: ${d.eventName}</div>
-                            <div class="text-zinc-600">วัน-เวลา: ${d.eventDate} (${d.eventTime})</div>
+                        <div style="background-color:#fffbeb; border-color:#fde68a;" class="p-3.5 rounded-xl border space-y-1">
+                            <div class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">รายละเอียดงานแสดง (Event Details)</div>
+                            <div class="font-extrabold text-zinc-950 text-sm">${d.eventName}</div>
+                            <div class="text-zinc-700">วันที่แสดง: <strong>${d.eventDate}</strong></div>
+                            <div class="text-zinc-700">เวลาแสดง: <strong>${d.eventTime}</strong></div>
                         </div>
                     </div>
+
                     ${buildDocLineItemsTableHTML(d)}
+
+                    <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3.5 rounded-xl border text-[11px] text-zinc-700 space-y-1">
+                        <div class="font-bold text-zinc-900">เงื่อนไขและหมายเหตุ (Terms &amp; Conditions):</div>
+                        <div>1. ราคานี้เป็นราคาเสนอสำหรับการแสดงดนตรีสดตามวัน เวลา และรายละเอียดที่ระบุข้างต้นเท่านั้น</div>
+                        <div>2. หากต้องการยืนยันจองคิวการแสดง กรุณาลงนามอนุมัติใบเสนอราคานี้และส่งกลับมาที่ตัวแทนวง</div>
+                        <div>3. ข้อมูลบัญชีรับโอน: <strong>${d.payeeBankName}</strong> เลขที่บัญชี <strong class="font-mono">${d.payeeBankAccount}</strong> (${d.payeeFullName})</div>
+                    </div>
+
+                    <div class="contract-no-break grid grid-cols-2 gap-6 pt-8 text-center text-xs text-zinc-900">
+                        <div>
+                            <div class="border-b border-zinc-500 mx-6 pt-8"></div>
+                            <div class="mt-1.5 font-bold">ผู้อนุมัติสั่งจ้าง / ผู้ว่าจ้าง</div>
+                            <div class="text-[11px] text-zinc-600 mt-0.5">(${d.clientName})</div>
+                            <div class="text-[11px] text-zinc-500 mt-1">วันที่ ........../........../..........</div>
+                        </div>
+                        <div>
+                            <div class="border-b border-zinc-500 mx-6 pt-8"></div>
+                            <div class="mt-1.5 font-bold">ผู้เสนอราคา / ตัวแทนวง</div>
+                            <div class="text-[11px] text-zinc-600 mt-0.5">(${d.payeeFullName})</div>
+                            <div class="text-[11px] text-zinc-500 mt-1">วันที่ ${todayTH}</div>
+                        </div>
+                    </div>
                 </div>
             `;
         }
+
         function isIncomeEligibleGig(ev) {
             if (!ev) return false;
             if (!ev.isRecurring && ev.type === 'rehearsal') return false;
@@ -3082,9 +3437,7 @@
                     ? 'px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400/20 border border-amber-400/45 text-xs font-semibold text-amber-300 transition flex items-center gap-1'
                     : 'px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1';
             }
-            if (timeBtnLabel) {
-                timeBtnLabel.textContent = state.showCalendarTime ? 'ซ่อนเวลา' : 'แสดงเวลา';
-            }
+            if (timeBtnLabel) timeBtnLabel.textContent = state.showCalendarTime ? 'ซ่อนเวลา' : 'แสดงเวลา';
 
             const isCards = state.scheduleViewMode === 'cards';
             document.getElementById('schedule-calendar-wrapper').classList.toggle('hidden', isCards);
@@ -3120,11 +3473,8 @@
                 }`;
                 cell.onclick = (e) => {
                     if (e.target.closest('.event-chip')) return;
-                    if (isSelected) {
-                        openGigModal(null, dateStr);
-                    } else {
-                        selectCalendarDate(dateStr);
-                    }
+                    if (isSelected) openGigModal(null, dateStr);
+                    else selectCalendarDate(dateStr);
                 };
 
                 const header = document.createElement('div');
@@ -3165,7 +3515,6 @@
                 grid.appendChild(cell);
             }
 
-            // Render Selected Day Detail Panel below Calendar (Great for Mobile)
             const selectedPanel = document.getElementById('calendar-selected-day-panel');
             if (selectedPanel) {
                 const selDate = state.selectedCalendarDate;
@@ -3197,7 +3546,7 @@
                                 const pieces = normalizePiecesCount(ev.pieces);
                                 const typeMeta = getGigTypeDisplay(ev);
                                 return `
-                                    <div data-sel-ev-id="${ev.id}" class="sel-day-ev-card p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2.5 ${unconfirmed ? 'bg-rose-500/15 border-rose-500/45' : 'bg-surface-800 border-white/10 hover:border-amber-400/40'}">
+                                    <div class="sel-day-ev-card p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2.5 ${unconfirmed ? 'bg-rose-500/15 border-rose-500/45' : 'bg-surface-800 border-white/10 hover:border-amber-400/40'}">
                                         <div class="min-w-0 space-y-1">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${typeMeta.badgeCls}">${typeMeta.shortLabel}</span>
@@ -3225,610 +3574,419 @@
 
             const cardsEl = document.getElementById('schedule-cards-wrapper');
             const monthEvents = getMonthEvents(year, month);
-            cardsEl.innerHTML = monthEvents.length
-                ? ''
-                : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-zinc-400">ยังไม่มีคิวงานในเดือนนี้</div>';
-
-            const TYPE_LABELS = {
-                event: { label: 'EVENT', cls: 'bg-sky-500/20 text-sky-300' },
-                regular_extra: { label: 'งานร้านประจำ', cls: 'bg-amber-500/20 text-amber-300' },
-                rehearsal: { label: 'ซ้อมวง', cls: 'bg-purple-500/20 text-purple-300' },
-                sub: { label: 'งานแทน', cls: 'bg-emerald-500/20 text-emerald-300' }
-            };
-
-            monthEvents.forEach((ev) => {
-                const pieces = normalizePiecesCount(ev.pieces);
-                const perPerson = Math.round(Number(ev.pay || 0) / pieces);
-                const unconfirmed = isGigUnconfirmedEvent(ev);
-                const typeBadge = ev.isRecurring
-                    ? { label: 'งานร้านประจำ', cls: 'bg-amber-500/20 text-amber-300' }
-                    : (TYPE_LABELS[ev.type] || TYPE_LABELS.event);
-                const card = document.createElement('div');
-                card.className = `glass-card ${unconfirmed ? 'border-rose-500/50 bg-rose-950/15 hover:border-rose-400' : 'hover:border-amber-400/35'} rounded-2xl p-4 cursor-pointer transition flex items-start justify-between gap-3`;
-                card.onclick = () => openGigModal(ev);
-                card.innerHTML = `
-                    <div class="space-y-1 min-w-0">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${typeBadge.cls}">${typeBadge.label}</span>
-                            ${unconfirmed ? '<span class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-300 border border-rose-400/40">ยังไม่คอนเฟิร์ม (รอเอกสาร)</span>' : ''}
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white/10 text-zinc-200">${pieces} ชิ้น</span>
-                            <span class="text-xs text-zinc-400">${ev.date} • ${ev.time}</span>
+            cardsEl.innerHTML = '';
+            if (!monthEvents.length) {
+                cardsEl.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-zinc-400">ยังไม่มีคิวงานในเดือนนี้</div>';
+            } else {
+                monthEvents.forEach((ev) => {
+                    const unconfirmed = isGigUnconfirmedEvent(ev);
+                    const typeMeta = getGigTypeDisplay(ev);
+                    const card = document.createElement('div');
+                    card.className = `glass-card rounded-2xl p-4 border cursor-pointer transition space-y-2 ${unconfirmed ? 'border-rose-500/45 bg-rose-500/10' : 'border-white/10 hover:border-amber-400/40'}`;
+                    card.onclick = () => openGigModal(ev);
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${typeMeta.badgeCls}">${typeMeta.shortLabel}</span>
+                            <span class="text-xs font-bold ${unconfirmed ? 'text-rose-300' : 'text-emerald-400'}">฿${Number(ev.pay || 0).toLocaleString()}</span>
                         </div>
-                        <div class="text-base font-bold ${unconfirmed ? 'text-rose-200' : 'text-white'} truncate">${ev.title}</div>
-                        <div class="text-xs text-zinc-400 truncate">${ev.location || '-'}</div>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-sm font-bold ${unconfirmed ? 'text-rose-300' : 'text-emerald-400'}">฿${Number(ev.pay || 0).toLocaleString()}</div>
-                        <div class="text-[11px] text-zinc-400">≈ ฿${perPerson.toLocaleString()}/คน</div>
-                    </div>
-                `;
-                cardsEl.appendChild(card);
-            });
-            refreshIcons();
+                        <div class="font-bold text-sm text-white">${ev.title}</div>
+                        <div class="text-xs text-zinc-400">${ev.date} • ${ev.time} • ${normalizePiecesCount(ev.pieces)} ชิ้น</div>
+                    `;
+                    cardsEl.appendChild(card);
+                });
+            }
         }
 
         function renderSongs() {
-            const q = (document.getElementById('song-search')?.value || '').trim().toLowerCase();
-            const lang = document.getElementById('song-filter-lang')?.value || 'all';
-            const era = document.getElementById('song-filter-era')?.value || 'all';
+            const query = (document.getElementById('song-search')?.value || '').trim().toLowerCase();
+            const langFilter = document.getElementById('song-filter-lang')?.value || 'all';
+            const eraFilter = document.getElementById('song-filter-era')?.value || 'all';
+            const readyFilter = state.songReadyFilter || 'all';
 
             const filtered = state.songs.filter((s) => {
-                if (lang !== 'all' && s.language !== lang) return false;
-                if (era !== 'all' && s.era !== era) return false;
-                if (state.songReadyFilter === 'ready' && !s.ready) return false;
-                if (state.songReadyFilter === 'practice' && s.ready) return false;
-                if (q) {
-                    const hay = `${s.title} ${s.artist} ${s.key}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
+                const matchQ = !query
+                    || s.title.toLowerCase().includes(query)
+                    || s.artist.toLowerCase().includes(query)
+                    || s.key.toLowerCase().includes(query);
+                const matchLang = langFilter === 'all' || s.language === langFilter;
+                const matchEra = eraFilter === 'all' || s.era === eraFilter;
+                const matchReady = readyFilter === 'all' || (readyFilter === 'ready' ? s.ready : !s.ready);
+                return matchQ && matchLang && matchEra && matchReady;
             });
 
-            document.getElementById('song-count-badge').textContent = `แสดง ${filtered.length} เพลง`;
+            const badge = document.getElementById('song-count-badge');
+            if (badge) badge.textContent = `แสดง ${filtered.length} เพลง`;
 
-            // Mobile Cards
             const mobileEl = document.getElementById('songs-mobile-cards');
             if (mobileEl) {
                 mobileEl.innerHTML = filtered.length
-                    ? filtered.map((s) => {
-                        const buskLink = s.buskUrl || `https://busk.town/search?q=${encodeURIComponent(s.title)}`;
-                        return `
-                            <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="text-sm font-bold text-white truncate">${s.title}</div>
-                                        <div class="text-xs text-zinc-400 truncate">${s.artist} • ${s.bpm || 110} BPM</div>
-                                    </div>
-                                    <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 font-extrabold text-sm shrink-0">${s.key}</span>
+                    ? filtered.map((s) => `
+                        <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-white truncate">${s.title}</div>
+                                    <div class="text-xs text-zinc-400 truncate">${s.artist} • Key: <span class="text-amber-300 font-bold">${s.key}</span> • ${s.bpm} BPM</div>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-                                    <button onclick="toggleSongReady('${s.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${s.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-700/60 text-zinc-300'}">
-                                        ${s.ready ? 'พร้อมเล่น' : 'กำลังซ้อม'}
-                                    </button>
-                                    <div class="flex items-center gap-1.5">
-                                        <a href="${buskLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-amber-400/15 text-amber-300 text-xs font-bold">Busk</a>
-                                        <button onclick="openSongModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-zinc-200 text-xs">แก้</button>
-                                        <button onclick="deleteSong('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 text-xs">ลบ</button>
-                                    </div>
+                                <button onclick="toggleSongReady('${s.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 ${s.ready ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}">
+                                    ${s.ready ? 'พร้อมเล่น' : 'กำลังซ้อม'}
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                                <a href="${s.buskUrl || `https://busk.town/search?q=${encodeURIComponent(s.title)}`}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-sky-400 hover:underline">Busk.town ↗</a>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openSongModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white/5 text-xs text-zinc-300">แก้</button>
+                                    <button onclick="deleteSong('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-xs text-rose-300">ลบ</button>
                                 </div>
                             </div>
-                        `;
-                    }).join('')
-                    : '<div class="glass-card rounded-2xl p-6 text-center text-xs text-zinc-400">ไม่พบเพลงที่ตรงกับเงื่อนไข</div>';
+                        </div>
+                    `).join('')
+                    : '<div class="glass-card rounded-2xl p-6 text-center text-xs text-zinc-400">ไม่พบเพลงตามเงื่อนไข</div>';
             }
 
-            // Desktop Table
             const tbody = document.getElementById('songs-table-body');
             if (tbody) {
                 tbody.innerHTML = filtered.length
-                    ? filtered.map((s, idx) => {
-                        const buskLink = s.buskUrl || `https://busk.town/search?q=${encodeURIComponent(s.title)}`;
-                        return `
-                            <tr class="hover:bg-white/[0.02]">
-                                <td class="py-3 px-4 text-center text-xs text-zinc-500">${idx + 1}</td>
-                                <td class="py-3 px-4">
-                                    <div class="font-bold text-white">${s.title}</div>
-                                    <div class="text-xs text-zinc-400">${s.artist}</div>
-                                </td>
-                                <td class="py-3 px-4">
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-amber-400/15 text-amber-300 font-extrabold text-sm">${s.key}</span>
-                                    <span class="text-xs text-zinc-400 ml-1">${s.bpm || 110} BPM</span>
-                                </td>
-                                <td class="py-3 px-4 text-xs text-zinc-300">${s.language === 'thai' ? 'ไทย' : 'สากล'} • ${s.era}</td>
-                                <td class="py-3 px-4 text-center">
-                                    <button onclick="toggleSongReady('${s.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${s.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-700/60 text-zinc-300'}">
-                                        ${s.ready ? 'พร้อมเล่น' : 'กำลังซ้อม'}
-                                    </button>
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    <a href="${buskLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-bold inline-flex items-center gap-1">
-                                        Busk (${s.key})
-                                    </a>
-                                </td>
-                                <td class="py-3 px-4 text-right space-x-1">
-                                    <button onclick="openSongModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-zinc-200">แก้</button>
-                                    <button onclick="deleteSong('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300">ลบ</button>
-                                </td>
-                            </tr>
-                        `;
-                    }).join('')
-                    : '<tr><td colspan="7" class="py-8 text-center text-xs text-zinc-400">ไม่พบเพลงที่ตรงกับเงื่อนไข</td></tr>';
+                    ? filtered.map((s, idx) => `
+                        <tr class="hover:bg-white/[0.02] transition">
+                            <td class="py-3 px-4 text-center text-xs text-zinc-500">${idx + 1}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-white">${s.title}</div>
+                                <div class="text-xs text-zinc-400">${s.artist}</div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 text-xs font-bold">${s.key}</span>
+                                <span class="text-xs text-zinc-400 ml-1">${s.bpm} BPM</span>
+                            </td>
+                            <td class="py-3 px-4 text-xs text-zinc-300">${s.language === 'thai' ? 'เพลงไทย' : 'สากล'} • ${s.era}</td>
+                            <td class="py-3 px-4 text-center">
+                                <button onclick="toggleSongReady('${s.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${s.ready ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}">
+                                    ${s.ready ? 'พร้อมเล่น' : 'กำลังซ้อม'}
+                                </button>
+                            </td>
+                            <td class="py-3 px-4 text-center">
+                                <a href="${s.buskUrl || `https://busk.town/search?q=${encodeURIComponent(s.title)}`}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold hover:bg-sky-500/25">เปิด Busk ↗</a>
+                            </td>
+                            <td class="py-3 px-4 text-right space-x-1">
+                                <button onclick="openSongModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-zinc-300">แก้</button>
+                                <button onclick="deleteSong('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300">ลบ</button>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="7" class="py-6 text-center text-xs text-zinc-400">ไม่พบเพลงตามเงื่อนไข</td></tr>';
             }
-        }
-
-        function setFinanceView(mode) {
-            state.financeViewMode = mode;
-            document.getElementById('btn-fin-cards').className = mode === 'cards'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition'
-                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition';
-            document.getElementById('btn-fin-calendar').className = mode === 'calendar'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition'
-                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition';
-            renderFinance();
         }
 
         function renderFinance() {
             const year = state.currentMonthDate.getFullYear();
             const month = state.currentMonthDate.getMonth();
             const todayISO = formatDateISO(new Date());
-            const allMonthEvents = getMonthEvents(year, month).filter((ev) => isIncomeEligibleGig(ev) && Number(ev.pay || 0) > 0);
-            const confirmedEvents = allMonthEvents.filter((ev) => !isGigUnconfirmedEvent(ev));
-            const realizedEvents = confirmedEvents.filter((ev) => ev.date <= todayISO);
-            const upcomingEvents = confirmedEvents.filter((ev) => ev.date > todayISO);
 
-            const total = realizedEvents.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
-            const upcomingTotal = upcomingEvents.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
+            const chartBadge = document.getElementById('finance-chart-month-badge');
+            if (chartBadge) chartBadge.textContent = `${THAI_MONTHS[month]} ${year}`;
+            const calMonthLabel = document.getElementById('finance-calendar-month-label');
+            if (calMonthLabel) calMonthLabel.textContent = `${THAI_MONTHS[month]} ${year}`;
 
-            const isCalendar = state.financeViewMode === 'calendar';
-            document.getElementById('finance-cards-wrapper').classList.toggle('hidden', isCalendar);
-            document.getElementById('finance-calendar-wrapper').classList.toggle('hidden', !isCalendar);
+            const isCal = state.financeViewMode === 'calendar';
+            document.getElementById('finance-cards-wrapper').classList.toggle('hidden', isCal);
+            document.getElementById('finance-calendar-wrapper').classList.toggle('hidden', !isCal);
 
-            document.getElementById('finance-per-member').textContent = `฿${total.toLocaleString()} (${realizedEvents.length} คิว)`;
-            document.getElementById('finance-projected-sub').textContent = upcomingTotal > 0
-                ? `รอถึงวันเล่นอีก ฿${upcomingTotal.toLocaleString()} (${upcomingEvents.length} คิว)`
-                : 'รับรู้ครบทุกคิวที่ถึงกำหนดแล้ว';
+            const monthEvents = getMonthEvents(year, month).filter((ev) => !isGigUnconfirmedEvent(ev) && isIncomeEligibleGig(ev));
+            const realized = monthEvents.filter((ev) => ev.date <= todayISO);
+            const pending = monthEvents.filter((ev) => ev.date > todayISO);
+            const totalRealized = realized.reduce((s, e) => s + Number(e.pay || 0), 0);
+            const totalPending = pending.reduce((s, e) => s + Number(e.pay || 0), 0);
 
-            // Breakdown by band size (3 pieces, 4 pieces, 5 pieces...)
-            const piecesBreakdownEl = document.getElementById('finance-pieces-breakdown');
-            if (piecesBreakdownEl) {
-                const grouped = new Map();
-                realizedEvents.forEach((ev) => {
-                    const pcs = normalizePiecesCount(ev.pieces);
-                    const pay = Number(ev.pay || 0);
-                    const cur = grouped.get(pcs) || { pieces: pcs, count: 0, bandTotal: 0, perPersonTotal: 0 };
-                    cur.count += 1;
-                    cur.bandTotal += pay;
-                    cur.perPersonTotal += Math.round(pay / pcs);
-                    grouped.set(pcs, cur);
-                });
-                const sorted = Array.from(grouped.values()).sort((a, b) => a.pieces - b.pieces);
-                piecesBreakdownEl.innerHTML = sorted.length
-                    ? sorted.map((g) => {
-                        const avgPerPerson = Math.round(g.perPersonTotal / g.count);
-                        return `
-                            <div class="p-3.5 rounded-xl bg-surface-800/90 border border-white/10 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold">วง ${g.pieces} ชิ้น</span>
-                                    <span class="text-xs text-zinc-400">${g.count} คิวที่เล่นแล้ว</span>
-                                </div>
-                                <div class="flex items-baseline justify-between">
-                                    <span class="text-xs text-zinc-400">รายรับรวม (${g.pieces} ชิ้น)</span>
-                                    <span class="text-base font-extrabold text-white">฿${g.bandTotal.toLocaleString()}</span>
-                                </div>
-                                <div class="flex items-baseline justify-between border-t border-white/10 pt-2">
-                                    <span class="text-xs text-zinc-400">รวมหารต่อคน (÷${g.pieces})</span>
-                                    <span class="text-sm font-extrabold text-emerald-400">฿${g.perPersonTotal.toLocaleString()} <span class="text-[11px] font-normal text-zinc-400">(เฉลี่ย ฿${avgPerPerson.toLocaleString()}/คิว)</span></span>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')
-                    : '<div class="col-span-full text-xs text-zinc-400 p-3 rounded-xl bg-surface-800/50 border border-white/10 text-center">ยังไม่มีคิวที่ถึงวันแสดงในเดือนนี้</div>';
-            }
+            document.getElementById('finance-per-member').textContent = `฿${totalRealized.toLocaleString()} (${realized.length} คิว)`;
+            document.getElementById('finance-projected-sub').textContent = `รอถึงวันเล่นอีก ฿${totalPending.toLocaleString()} (${pending.length} คิว)`;
 
-            // Finance Analytics Donut + Job Distribution Chart
-            const finChartBadge = document.getElementById('finance-chart-month-badge');
-            if (finChartBadge) finChartBadge.textContent = `${THAI_MONTHS[month]} ${year}`;
-            const finChartEl = document.getElementById('finance-analytics-chart');
-            if (finChartEl) {
-                finChartEl.innerHTML = buildIncomeAnalyticsChartHTML(year, month);
-            }
-
-            // Regular Venues List
-            const venuesListEl = document.getElementById('finance-venues-toggle-list');
-            venuesListEl.innerHTML = state.regularVenues.length
-                ? state.regularVenues.map((v) => {
-                    const isConfirming = pendingDeleteVenueId === v.id;
-                    const pcs = normalizePiecesCount(v.pieces);
-                    const perHead = Math.round(Number(v.pay || 0) / pcs);
+            const byPieces = {};
+            realized.forEach((ev) => {
+                const p = normalizePiecesCount(ev.pieces);
+                if (!byPieces[p]) byPieces[p] = { pieces: p, count: 0, total: 0 };
+                byPieces[p].count += 1;
+                byPieces[p].total += Number(ev.pay || 0);
+            });
+            const piecesBox = document.getElementById('finance-pieces-breakdown');
+            const pieceKeys = Object.keys(byPieces).sort((a, b) => Number(a) - Number(b));
+            piecesBox.innerHTML = pieceKeys.length
+                ? pieceKeys.map((k) => {
+                    const item = byPieces[k];
+                    const perPerson = Math.round(item.total / item.pieces);
                     return `
-                        <div class="p-3 rounded-xl bg-surface-800 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-sm font-semibold text-white truncate">${v.name}</span>
-                                    <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[11px] font-bold">${pcs} ชิ้น</span>
-                                </div>
-                                <div class="text-xs text-zinc-400">วัน${THAI_DAYS[v.dayOfWeek]} • ${v.time} • ฿${Number(v.pay).toLocaleString()} (≈ ฿${perHead.toLocaleString()}/คน)</div>
+                        <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 text-xs font-bold">วง ${item.pieces} ชิ้น</span>
+                                <span class="text-xs text-zinc-400">${item.count} คิว</span>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="toggleVenueActive('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${v.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                                    ${v.active ? 'เปิดเล่นอยู่' : 'หยุดเล่นอยู่'}
-                                </button>
-                                <button type="button" onclick="requestDeleteVenue('${v.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${isConfirming ? 'bg-rose-600 text-white' : 'bg-rose-500/15 text-rose-300 border border-rose-400/25'}">
-                                    ${isConfirming ? 'ยืนยันลบร้าน' : 'ลบร้าน'}
-                                </button>
-                            </div>
+                            <div class="text-lg font-extrabold text-white pt-1">฿${item.total.toLocaleString()}</div>
+                            <div class="text-xs text-emerald-400 font-semibold">เฉลี่ยต่อคน ฿${perPerson.toLocaleString()}</div>
                         </div>
                     `;
                 }).join('')
-                : '<div class="col-span-full text-xs text-zinc-400 p-3 rounded-xl bg-surface-800/50 border border-white/10 text-center">ยังไม่มีร้านงานประจำในรายการ</div>';
+                : '<div class="col-span-full text-xs text-zinc-400">ยังไม่มีคิวงานที่ถึงวันแสดงในเดือนนี้</div>';
 
-            // Mobile Finance Cards
-            const finMobile = document.getElementById('finance-mobile-cards');
-            if (finMobile) {
-                finMobile.innerHTML = allMonthEvents.length
-                    ? allMonthEvents.map((ev) => {
-                        const unconfirmed = isGigUnconfirmedEvent(ev);
-                        const isRealized = !unconfirmed && ev.date <= todayISO;
-                        const pcs = normalizePiecesCount(ev.pieces);
-                        const perHead = Math.round(Number(ev.pay || 0) / pcs);
-                        return `
-                            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 ${unconfirmed ? 'border-rose-500/40 bg-rose-950/10' : (isRealized ? '' : 'opacity-65')}">
-                                <div class="min-w-0 space-y-1">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="text-xs font-semibold text-zinc-300">${ev.date}</span>
-                                        <span class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-[10px] font-bold">${pcs} ชิ้น</span>
-                                        <span class="text-[10px] px-1.5 py-0.5 rounded ${unconfirmed ? 'bg-rose-500/25 text-rose-300 font-bold' : (isRealized ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300')}">
-                                            ${unconfirmed ? 'ยังไม่คอนเฟิร์ม (รอใบแจ้งหนี้)' : (isRealized ? 'รับรู้รายรับแล้ว' : 'ยังไม่ถึงวันแสดง')}
-                                        </span>
-                                    </div>
-                                    <div class="text-sm font-bold text-white truncate">${ev.title}</div>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <div class="text-sm font-extrabold ${unconfirmed ? 'text-rose-300' : (isRealized ? 'text-emerald-400' : 'text-zinc-400')}">฿${Number(ev.pay || 0).toLocaleString()}</div>
-                                    <div class="text-[11px] text-zinc-400">≈ ฿${perHead.toLocaleString()}/คน</div>
-                                </div>
+            const chartEl = document.getElementById('finance-analytics-chart');
+            if (chartEl) chartEl.innerHTML = buildIncomeAnalyticsChartHTML(year, month);
+
+            const venuesList = document.getElementById('finance-venues-toggle-list');
+            venuesList.innerHTML = state.regularVenues.length
+                ? state.regularVenues.map((v) => `
+                    <div class="p-3 rounded-xl bg-surface-800 border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-white truncate">${v.name}</div>
+                            <div class="text-xs text-zinc-400">ทุกวัน${THAI_DAYS[v.dayOfWeek]} • ${v.time} • ${normalizePiecesCount(v.pieces)} ชิ้น • ฿${Number(v.pay || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleVenueActive('${v.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${v.active ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/5 text-zinc-400'}">${v.active ? 'เปิด' : 'พัก'}</button>
+                            <button onclick="openVenueModal('${v.id}')" class="px-2 py-1 rounded-lg bg-white/5 text-xs text-zinc-300">แก้</button>
+                            <button onclick="requestDeleteVenue('${v.id}')" class="px-2 py-1 rounded-lg text-xs font-semibold ${pendingDeleteVenueId === v.id ? 'bg-rose-500 text-white' : 'bg-rose-500/15 text-rose-300'}">${pendingDeleteVenueId === v.id ? 'ยืนยันลบ' : 'ลบ'}</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-zinc-400">ยังไม่มีร้านงานประจำ</p>';
+
+            const mobileFin = document.getElementById('finance-mobile-cards');
+            if (mobileFin) {
+                mobileFin.innerHTML = monthEvents.map((ev) => {
+                    const p = normalizePiecesCount(ev.pieces);
+                    const perPerson = Math.round(Number(ev.pay || 0) / p);
+                    return `
+                        <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-xs text-white">${ev.title}</div>
+                                <div class="text-[11px] text-zinc-400">${ev.date} • ${p} ชิ้น</div>
                             </div>
-                        `;
-                    }).join('')
-                    : '<div class="glass-card rounded-2xl p-6 text-center text-xs text-zinc-400">ยังไม่มีรายการรายรับในเดือนนี้</div>';
+                            <div class="text-right">
+                                <div class="font-bold text-xs text-emerald-400">฿${Number(ev.pay || 0).toLocaleString()}</div>
+                                <div class="text-[10px] text-zinc-400">฿${perPerson.toLocaleString()}/คน</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             }
 
-            // Desktop Finance Table
-            const tbody = document.getElementById('finance-table-body');
-            if (tbody) {
-                tbody.innerHTML = allMonthEvents.length
-                    ? allMonthEvents.map((ev) => {
-                        const unconfirmed = isGigUnconfirmedEvent(ev);
-                        const isRealized = !unconfirmed && ev.date <= todayISO;
-                        const pcs = normalizePiecesCount(ev.pieces);
-                        const perHead = Math.round(Number(ev.pay || 0) / pcs);
+            const finTbody = document.getElementById('finance-table-body');
+            if (finTbody) {
+                finTbody.innerHTML = monthEvents.length
+                    ? monthEvents.map((ev) => {
+                        const p = normalizePiecesCount(ev.pieces);
+                        const perPerson = Math.round(Number(ev.pay || 0) / p);
                         return `
-                            <tr class="${unconfirmed ? 'bg-rose-950/15' : (isRealized ? '' : 'opacity-65')}">
-                                <td class="py-2.5 pr-3 text-xs text-zinc-300">
-                                    <div>${ev.date}</div>
-                                    <span class="inline-block mt-0.5 text-[10px] px-1.5 py-0.5 rounded ${unconfirmed ? 'bg-rose-500/25 text-rose-300 font-bold' : (isRealized ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300')}">
-                                        ${unconfirmed ? 'ยังไม่คอนเฟิร์ม (รอใบแจ้งหนี้)' : (isRealized ? 'รับรู้รายรับแล้ว' : 'ยังไม่ถึงวันแสดง')}
-                                    </span>
-                                </td>
-                                <td class="py-2.5 px-2 text-white font-medium">
-                                    <div>${ev.title}</div>
-                                    <div class="text-[11px] text-zinc-400">${ev.isRecurring || ev.type === 'regular_extra' ? 'งานร้านประจำ' : (ev.type === 'rehearsal' ? 'ซ้อมวง' : (ev.type === 'sub' ? 'งานแทน' : 'EVENT'))}</div>
-                                </td>
-                                <td class="py-2.5 px-2 text-xs">
-                                    <span class="px-2 py-0.5 rounded bg-white/10 text-amber-300 font-bold">${pcs} ชิ้น</span>
-                                </td>
-                                <td class="py-2.5 pl-2 text-right font-semibold ${unconfirmed ? 'text-rose-300' : (isRealized ? 'text-emerald-400' : 'text-zinc-400')}">
-                                    ${isRealized
-                                        ? `<div>฿${Number(ev.pay || 0).toLocaleString()}</div><div class="text-[11px] font-normal text-zinc-400">≈ ฿${perHead.toLocaleString()}/คน</div>`
-                                        : `<span class="text-xs font-normal">(${unconfirmed ? 'ยังไม่คอนเฟิร์ม' : 'รอเล่น'} ฿${Number(ev.pay || 0).toLocaleString()})</span>`}
+                            <tr class="hover:bg-white/[0.02]">
+                                <td class="py-2.5 pr-3 text-xs text-zinc-300">${ev.date}</td>
+                                <td class="py-2.5 px-2 text-xs font-bold text-white">${ev.title}</td>
+                                <td class="py-2.5 px-2 text-xs text-amber-300">${p} ชิ้น</td>
+                                <td class="py-2.5 pl-2 text-right">
+                                    <span class="font-bold text-xs text-emerald-400">฿${Number(ev.pay || 0).toLocaleString()}</span>
+                                    <span class="text-[11px] text-zinc-400"> (฿${perPerson.toLocaleString()}/คน)</span>
                                 </td>
                             </tr>
                         `;
                     }).join('')
-                    : '<tr><td colspan="4" class="py-6 text-center text-xs text-zinc-400">ยังไม่มีรายการรายรับในเดือนนี้</td></tr>';
+                    : '<tr><td colspan="4" class="py-4 text-center text-xs text-zinc-400">ไม่มีรายการรายรับในเดือนนี้</td></tr>';
             }
 
-            // Finance Calendar
-            document.getElementById('finance-calendar-month-label').textContent = `${THAI_MONTHS[month]} ${year}`;
             const finGrid = document.getElementById('finance-calendar-grid');
-            finGrid.innerHTML = '';
-            const firstDow = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            for (let i = 0; i < firstDow; i++) {
-                const blank = document.createElement('div');
-                blank.className = 'calendar-cell rounded-xl bg-white/[0.01]';
-                finGrid.appendChild(blank);
-            }
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dayEvents = getEventsForDate(dateStr).filter((e) => isIncomeEligibleGig(e) && Number(e.pay || 0) > 0 && !isGigUnconfirmedEvent(e));
-                const daySum = dayEvents.reduce((s, e) => s + Number(e.pay || 0), 0);
-                const isRealized = dateStr <= todayISO;
-                const cell = document.createElement('div');
-                cell.className = 'calendar-cell rounded-xl p-1.5 sm:p-2 bg-surface-800/80 border border-white/5 flex flex-col justify-between';
-                cell.innerHTML = `
-                    <div class="text-[11px] sm:text-xs font-bold text-zinc-300">${day}</div>
-                    ${daySum > 0 ? `
-                        <div class="text-right">
-                            <div class="text-[10px] sm:text-xs font-extrabold ${isRealized ? 'text-emerald-400' : 'text-zinc-400'}">฿${daySum.toLocaleString()}</div>
-                            <div class="text-[9px] text-zinc-500">${isRealized ? 'รับแล้ว' : 'รอเล่น'}</div>
+            if (finGrid) {
+                finGrid.innerHTML = '';
+                const firstDow = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                for (let i = 0; i < firstDow; i++) {
+                    finGrid.innerHTML += '<div class="calendar-cell rounded-xl bg-white/[0.01]"></div>';
+                }
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const dayEvs = monthEvents.filter((e) => e.date === dStr);
+                    const dayTotal = dayEvs.reduce((s, e) => s + Number(e.pay || 0), 0);
+                    const isRealized = dStr <= todayISO;
+                    finGrid.innerHTML += `
+                        <div class="calendar-cell rounded-xl p-1.5 border ${dayTotal > 0 ? (isRealized ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-amber-500/10 border-amber-400/30') : 'bg-surface-800/60 border-white/5'} flex flex-col justify-between">
+                            <span class="text-[11px] font-bold text-zinc-300">${day}</span>
+                            ${dayTotal > 0 ? `<div class="text-[10px] sm:text-xs font-extrabold ${isRealized ? 'text-emerald-300' : 'text-amber-300'}">฿${dayTotal.toLocaleString()}</div>` : ''}
                         </div>
-                    ` : ''}
-                `;
-                finGrid.appendChild(cell);
+                    `;
+                }
             }
         }
 
         function renderRider() {
             const membersEl = document.getElementById('members-list');
-            membersEl.innerHTML = state.members.length
-                ? state.members.map((m) => {
-                    const fullName = m.fullName || m.name || '';
-                    const nickname = m.nickname || '';
-                    const instList = Array.isArray(m.instruments) && m.instruments.length
-                        ? m.instruments
-                        : String(m.role || '').split(',').map((x) => x.trim()).filter(Boolean);
-                    const hasBank = Boolean(m.bankName || m.bankAccount);
-                    return `
-                        <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-2">
+            if (membersEl) {
+                membersEl.innerHTML = state.members.length
+                    ? state.members.map((m) => `
+                        <div class="p-3 rounded-xl bg-surface-800 border border-white/10 space-y-1.5">
                             <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        ${nickname ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-extrabold">${nickname}</span>` : ''}
-                                        <span class="text-sm font-bold text-white truncate">${fullName}</span>
-                                    </div>
-                                    <div class="flex flex-wrap gap-1 mt-1.5">
-                                        ${instList.map((inst) => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-zinc-200">${inst}</span>`).join('')}
-                                    </div>
+                                <div>
+                                    <div class="font-bold text-sm text-white">${m.fullName || m.name} ${m.nickname ? `<span class="text-amber-300">(${m.nickname})</span>` : ''}</div>
+                                    <div class="text-xs text-zinc-400">${m.role || '-'}</div>
                                 </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="openMemberModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200 text-xs">แก้</button>
-                                    <button onclick="deleteMember('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs">ลบ</button>
+                                <div class="flex gap-1">
+                                    <button onclick="openMemberModal('${m.id}')" class="px-2 py-1 rounded-lg bg-white/5 text-xs text-zinc-300">แก้</button>
+                                    <button onclick="deleteMember('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-xs text-rose-300">ลบ</button>
                                 </div>
                             </div>
-                            ${hasBank ? `
-                                <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-2 text-xs">
-                                    <div class="text-zinc-300 truncate">
-                                        <span class="text-emerald-400 font-semibold">${m.bankName || 'บัญชีรับเงิน'}:</span>
-                                        <span class="font-mono font-bold text-white ml-1">${m.bankAccount || '-'}</span>
-                                    </div>
-                                    ${m.bankAccount ? `
-                                        <button type="button" onclick="copyMemberBankAccount('${m.bankAccount}', '${nickname || fullName}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
-                                            <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกเลขบัญชี
-                                        </button>
-                                    ` : ''}
-                                </div>
-                            ` : ''}
-                            ${m.monitor ? `<div class="text-[11px] text-zinc-400">มอนิเตอร์: ${m.monitor}</div>` : ''}
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 pt-1 border-t border-white/5">
+                                <span>🏦 ${m.bankName || '-'} • <span class="font-mono text-zinc-200">${m.bankAccount || '-'}</span></span>
+                                ${m.bankAccount ? `<button onclick="copyMemberBankAccount('${m.bankAccount}', '${m.nickname || ''}')" class="text-amber-300 hover:underline font-semibold">คัดลอกเลขบัญชี</button>` : ''}
+                            </div>
                         </div>
-                    `;
-                }).join('')
-                : '<p class="text-xs text-zinc-400">ยังไม่มีรายชื่อสมาชิกในวง กด "+ เพิ่มสมาชิก" ได้เลยครับ</p>';
+                    `).join('')
+                    : '<p class="text-xs text-zinc-400">ยังไม่มีข้อมูลสมาชิก กด "+ เพิ่มสมาชิก" เพื่อเริ่มต้น</p>';
+            }
 
-            const bandEqEl = document.getElementById('equipment-band-list');
-            const venueEqEl = document.getElementById('equipment-venue-list');
-            bandEqEl.innerHTML = state.gear.filter((g) => g.category === 'band').map((g) => `
-                <div class="p-2.5 rounded-xl bg-surface-800 border border-white/5 flex items-start justify-between gap-2 text-xs">
-                    <div>
-                        <div class="font-semibold text-white">${g.name} (${g.qty})</div>
-                        <div class="text-zinc-400">${g.note || ''}</div>
-                    </div>
-                    <button onclick="deleteEquipment('${g.id}')" class="text-rose-400 hover:underline shrink-0">ลบ</button>
-                </div>
-            `).join('');
-
-            const venueGear = state.gear.filter((g) => g.category === 'venue');
-            venueEqEl.innerHTML = venueGear.length
-                ? venueGear.map((g) => `
-                    <div class="p-2.5 rounded-xl bg-surface-800 border border-white/5 flex items-start justify-between gap-2 text-xs">
+            const bandEq = document.getElementById('equipment-band-list');
+            const venueEq = document.getElementById('equipment-venue-list');
+            if (bandEq) {
+                bandEq.innerHTML = state.gear.filter((g) => g.category === 'band').map((g) => `
+                    <div class="p-2.5 rounded-xl bg-surface-800 border border-white/5 flex items-center justify-between gap-2 text-xs">
                         <div>
-                            <div class="font-semibold text-white">${g.name} (${g.qty})</div>
-                            <div class="text-zinc-400">${g.note || ''}</div>
+                            <div class="font-bold text-white">${g.name} <span class="text-emerald-400">(${g.qty})</span></div>
+                            ${g.note ? `<div class="text-[11px] text-zinc-400">${g.note}</div>` : ''}
                         </div>
-                        <button onclick="deleteEquipment('${g.id}')" class="text-rose-400 hover:underline shrink-0">ลบ</button>
+                        <button onclick="deleteEquipment('${g.id}')" class="text-rose-400 hover:text-rose-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
-                `).join('')
-                : '<p class="text-xs text-zinc-500">ยังไม่มีรายการขอให้ร้านเตรียม</p>';
+                `).join('');
+            }
+            if (venueEq) {
+                venueEq.innerHTML = state.gear.filter((g) => g.category === 'venue').map((g) => `
+                    <div class="p-2.5 rounded-xl bg-surface-800 border border-white/5 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <div class="font-bold text-white">${g.name} <span class="text-amber-300">(${g.qty})</span></div>
+                            ${g.note ? `<div class="text-[11px] text-zinc-400">${g.note}</div>` : ''}
+                        </div>
+                        <button onclick="deleteEquipment('${g.id}')" class="text-rose-400 hover:text-rose-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                `).join('') || '<p class="text-[11px] text-zinc-500">ไม่มีรายการเพิ่มเติม</p>';
+            }
 
             const preview = document.getElementById('tech-rider-preview');
-            preview.style.backgroundColor = '#ffffff';
-            preview.style.color = '#111827';
-            preview.innerHTML = `
-                <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 pb-4">
+            if (preview) {
+                preview.innerHTML = `
+                    <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-3">
                         <div>
-                            <div class="text-xs uppercase tracking-widest text-amber-600 font-bold">STAGE PLOT &amp; TECH RIDER</div>
-                            <h4 class="text-xl font-extrabold text-zinc-900">${state.bandName}</h4>
+                            <h3 class="text-xl font-extrabold text-zinc-950">${state.bandName}</h3>
+                            <p class="text-xs font-bold text-amber-600 uppercase tracking-wider">STAGE &amp; TECHNICAL RIDER</p>
                         </div>
-                        <div style="background-color:#fef3c7; color:#92400e; border-color:#fcd34d;" class="px-3 py-1.5 rounded-xl border text-xs font-bold self-start">
-                            สมาชิก ${state.members.length} คน
+                        <div class="text-right text-xs text-zinc-600">
+                            <div>สมาชิกทั้งหมด: <strong>${state.members.length} คน</strong></div>
+                            <div>Soundcheck: 60–90 นาทีก่อนแสดง</div>
                         </div>
                     </div>
-                    ${state.members.length ? `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                         <div class="space-y-2">
-                            <div class="text-xs font-bold text-zinc-700 uppercase">รายชื่อสมาชิก &amp; ตำแหน่งบนเวที (Band Lineup)</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-                                ${state.members.map((m, idx) => {
-                                    const nick = m.nickname ? ` (${m.nickname})` : '';
-                                    const display = `${m.fullName || m.name || ''}${nick}`;
-                                    const roleTxt = Array.isArray(m.instruments) && m.instruments.length ? m.instruments.join(', ') : (m.role || '-');
-                                    return `
-                                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-2.5 rounded-xl border">
-                                            <div class="font-bold text-zinc-900">${idx + 1}. ${display}</div>
-                                            <div class="text-zinc-600 text-[11px] mt-0.5">${roleTxt}</div>
-                                            ${m.monitor ? `<div class="text-amber-700 text-[10px] mt-0.5">Monitor: ${m.monitor}</div>` : ''}
-                                        </div>
-                                    `;
-                                }).join('')}
+                            <h4 class="font-extrabold text-zinc-900 border-b border-zinc-300 pb-1">ของที่วงนำมาเอง (Band Brings)</h4>
+                            ${state.gear.filter((g) => g.category === 'band').map((g) => `<div class="flex justify-between"><span>• ${g.name}</span><span class="font-bold">${g.qty}</span></div>`).join('')}
+                        </div>
+                        <div class="space-y-2">
+                            <h4 class="font-extrabold text-zinc-900 border-b border-zinc-300 pb-1">ขอให้สถานที่เตรียม (Venue Provides)</h4>
+                            ${state.gear.filter((g) => g.category === 'venue').map((g) => `<div class="flex justify-between"><span>• ${g.name}</span><span class="font-bold">${g.qty}</span></div>`).join('') || '<div class="text-zinc-500">• ระบบ PA และมอนิเตอร์มาตรฐานของสถานที่</div>'}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderDocumentsTrackerOnly() {
+            const trackerEl = document.getElementById('documents-tracker-list');
+            if (!trackerEl) return;
+            const query = (document.getElementById('doc-tracker-search')?.value || '').trim().toLowerCase();
+            const list = state.documentRecords.filter((r) => {
+                if (!query) return true;
+                const hay = [
+                    r.docNoQuotation, r.docNoContract, r.docNoInvoice, r.docNoReceipt,
+                    r.eventName, r.clientName, r.eventDate, r.payeeFullName
+                ].join(' ').toLowerCase();
+                return hay.includes(query);
+            });
+
+            if (!list.length) {
+                trackerEl.innerHTML = `<p class="text-xs text-zinc-400">${query ? 'ไม่พบเอกสารที่ตรงกับคำค้นหา' : 'ยังไม่มีชุดเอกสารที่บันทึกไว้'}</p>`;
+                return;
+            }
+
+            trackerEl.innerHTML = list.map((r) => `
+                <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-2.5 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 font-mono font-bold text-[10px]">${r.docNoQuotation || 'QU'}</span>
+                                <span class="font-bold text-sm text-white">${r.eventName}</span>
+                                <span class="text-zinc-400">(${r.clientName})</span>
+                            </div>
+                            <div class="text-zinc-400">
+                                วันที่แสดง: <strong class="text-zinc-200">${r.eventDate}</strong> • ${r.eventTime} • ยอดสุทธิ <strong class="text-emerald-400">฿${fmtMoney(r.grandTotal)}</strong>
+                            </div>
+                            <div class="text-[11px] text-zinc-500">
+                                เลขเอกสาร: <span class="font-mono text-zinc-300">${r.docNoQuotation}</span> / <span class="font-mono text-zinc-300">${r.docNoContract}</span> / <span class="font-mono text-zinc-300">${r.docNoInvoice}</span> / <span class="font-mono text-zinc-300">${r.docNoReceipt}</span>
                             </div>
                         </div>
-                    ` : ''}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="p-4 rounded-xl border space-y-2">
-                            <div class="font-bold text-emerald-800 uppercase">ของที่วงนำมาเอง (Band Brings)</div>
-                            <ul class="space-y-1 text-zinc-800">
-                                ${state.gear.filter((g) => g.category === 'band').map((g) => `<li>• ${g.name} (${g.qty})</li>`).join('')}
-                            </ul>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="loadDocRecordForEdit('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 font-bold inline-flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3 h-3"></i> แก้ไข
+                            </button>
+                            <button type="button" onclick="printSpecificDocRecord('${r.id}', 'quotation')" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-200 font-semibold">พิมพ์ QU</button>
+                            <button type="button" onclick="printSpecificDocRecord('${r.id}', 'invoice')" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-200 font-semibold">พิมพ์ IV</button>
+                            <button type="button" onclick="deleteDocRecord('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold">ลบ</button>
                         </div>
-                        <div style="background-color:#fffbeb; border-color:#fde68a;" class="p-4 rounded-xl border space-y-2">
-                            <div class="font-bold text-amber-800 uppercase">สิ่งที่ขอให้ร้านเตรียม (Need from Venue)</div>
-                            <ul class="space-y-1 text-zinc-800">
-                                ${venueGear.length ? venueGear.map((g) => `<li>• ${g.name} (${g.qty})</li>`).join('') : '<li>• ระบบ PA มาตรฐานพร้อมซาวด์เอ็นจิเนียร์ดูแลหน้างาน</li>'}
-                            </ul>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-zinc-400">สถานะใบแจ้งหนี้:</span>
+                            <select onchange="updateDocRecordStatus('${r.id}', 'statusInvoice', this.value)" class="bg-surface-900 border border-white/15 rounded-lg px-2 py-1 text-xs text-white">
+                                <option value="รอส่ง" ${r.statusInvoice === 'รอส่ง' ? 'selected' : ''}>รอส่ง</option>
+                                <option value="รอวางมัดจำ" ${r.statusInvoice === 'รอวางมัดจำ' ? 'selected' : ''}>รอวางมัดจำ</option>
+                                <option value="ลงตารางคิว (วางมัดจำ)" ${r.statusInvoice === 'ลงตารางคิว (วางมัดจำ)' ? 'selected' : ''}>ลงตารางคิว (วางมัดจำ)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-zinc-400">ใบเสนอราคา:</span>
+                            <select onchange="updateDocRecordStatus('${r.id}', 'statusQuotation', this.value)" class="bg-surface-900 border border-white/15 rounded-lg px-2 py-1 text-xs text-white">
+                                <option value="ส่งลูกค้าแล้ว" ${r.statusQuotation === 'ส่งลูกค้าแล้ว' ? 'selected' : ''}>ส่งลูกค้าแล้ว</option>
+                                <option value="อนุมัติแล้ว" ${r.statusQuotation === 'อนุมัติแล้ว' ? 'selected' : ''}>อนุมัติแล้ว</option>
+                                <option value="ยกเลิก" ${r.statusQuotation === 'ยกเลิก' ? 'selected' : ''}>ยกเลิก</option>
+                            </select>
                         </div>
                     </div>
                 </div>
-            `;
+            `).join('');
+            refreshIcons();
         }
 
         function renderDocuments() {
-            const sel = document.getElementById('doc-client-select');
-            if (sel) {
-                const curVal = sel.value;
-                sel.innerHTML = '<option value="">-- เลือกลูกค้า หรือกรอกใหม่ด้านล่าง --</option>' +
-                    state.crmContacts.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
-                sel.value = curVal;
+            ensureAllDocNumbers();
+            const clientSelect = document.getElementById('doc-client-select');
+            if (clientSelect) {
+                const prev = clientSelect.value;
+                clientSelect.innerHTML = `<option value="">-- เลือกลูกค้า หรือกรอกใหม่ด้านล่าง --</option>` + state.crmContacts.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+                if (prev) clientSelect.value = prev;
             }
 
-            const payeeSel = document.getElementById('doc-payee-member-select');
-            if (payeeSel) {
-                const curPayee = payeeSel.value;
-                payeeSel.innerHTML = state.members.length
-                    ? state.members.map((m) => {
-                        const fullName = m.fullName || m.name || '';
-                        const nick = m.nickname ? ` (${m.nickname})` : '';
-                        const bankInfo = m.bankName ? ` • ${m.bankName} ${m.bankAccount || ''}` : '';
-                        return `<option value="${m.id}">${fullName}${nick}${bankInfo}</option>`;
-                    }).join('')
-                    : '<option value="">-- ยังไม่มีสมาชิกในระบบ (ไปเพิ่มในแท็บ สมาชิก & Rider) --</option>';
-                if (curPayee && state.members.some((m) => m.id === curPayee)) {
-                    payeeSel.value = curPayee;
-                } else if (state.members.length) {
-                    payeeSel.value = state.members[0].id;
-                }
+            const payeeSelect = document.getElementById('doc-payee-member-select');
+            if (payeeSelect) {
+                const prev = payeeSelect.value;
+                payeeSelect.innerHTML = `<option value="">-- เลือกสมาชิกผู้รับเงินของทีม --</option>` + state.members.map((m) => `<option value="${m.id}">${m.fullName || m.name} (${m.nickname || '-'})</option>`).join('');
+                if (prev) payeeSelect.value = prev;
             }
 
+            renderDocExtraItems();
             renderContractDocument();
-
-            const trackerEl = document.getElementById('documents-tracker-list');
-            trackerEl.innerHTML = state.documentRecords.length
-                ? state.documentRecords.map((rec) => `
-                    <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <div class="text-sm font-bold text-white">${rec.eventName} — ${rec.clientName}</div>
-                                <div class="text-xs text-zinc-400">วันที่ ${rec.eventDate} • ยอดสุทธิ ฿${Number(rec.grandTotal || 0).toLocaleString()}</div>
-                                ${rec.payeeFullName ? `<div class="text-[11px] text-amber-300 mt-0.5">ผู้รับเงินทีม: ${rec.payeeFullName} (${rec.payeeBankName || '-'} ${rec.payeeBankAccount || ''})</div>` : ''}
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                            <div>
-                                <label class="block text-[10px] text-zinc-400 mb-0.5">1. ใบเสนอราคา</label>
-                                <select onchange="updateDocSubStatus('${rec.id}', 'statusQuotation', this.value)" class="w-full bg-surface-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white">
-                                    <option ${rec.statusQuotation === 'รอส่ง' ? 'selected' : ''}>รอส่ง</option>
-                                    <option ${rec.statusQuotation === 'ส่งลูกค้าแล้ว' ? 'selected' : ''}>ส่งลูกค้าแล้ว</option>
-                                    <option ${rec.statusQuotation === 'ยกเลิก' ? 'selected' : ''}>ยกเลิก</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-zinc-400 mb-0.5">2. สัญญาจ้าง</label>
-                                <select onchange="updateDocSubStatus('${rec.id}', 'statusContract', this.value)" class="w-full bg-surface-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white">
-                                    <option ${rec.statusContract === 'รอส่ง' ? 'selected' : ''}>รอส่ง</option>
-                                    <option ${rec.statusContract === 'ส่งลูกค้าแล้ว' ? 'selected' : ''}>ส่งลูกค้าแล้ว</option>
-                                    <option ${rec.statusContract === 'ยกเลิก' ? 'selected' : ''}>ยกเลิก</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-zinc-400 mb-0.5">3. ใบแจ้งหนี้</label>
-                                <select onchange="updateDocSubStatus('${rec.id}', 'statusInvoice', this.value)" class="w-full bg-surface-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white">
-                                    <option ${rec.statusInvoice === 'รอส่ง' ? 'selected' : ''}>รอส่ง</option>
-                                    <option ${rec.statusInvoice === 'ส่งลูกค้าแล้ว' ? 'selected' : ''}>ส่งลูกค้าแล้ว</option>
-                                    <option ${rec.statusInvoice === 'ลงตารางคิว (วางมัดจำ)' ? 'selected' : ''}>ลงตารางคิว (วางมัดจำ)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-zinc-400 mb-0.5">4. ใบเสร็จรับเงิน</label>
-                                <select onchange="updateDocSubStatus('${rec.id}', 'statusReceipt', this.value)" class="w-full bg-surface-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white">
-                                    <option ${rec.statusReceipt === 'รอส่ง' ? 'selected' : ''}>รอส่ง</option>
-                                    <option ${rec.statusReceipt === 'ส่งลูกค้าแล้ว' ? 'selected' : ''}>ส่งลูกค้าแล้ว</option>
-                                    <option ${rec.statusReceipt === 'งานแล้วเสร็จ' ? 'selected' : ''}>งานแล้วเสร็จ</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                `).join('')
-                : '<p class="text-xs text-zinc-400">ยังไม่มีรายการเอกสารที่บันทึกไว้</p>';
+            renderDocumentsTrackerOnly();
 
             const clientsEl = document.getElementById('crm-clients-list');
-            clientsEl.innerHTML = state.crmContacts.length
-                ? state.crmContacts.map((c) => `
-                    <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-sm font-bold text-white truncate">${c.name}</div>
-                            <div class="text-xs text-zinc-400 truncate">${c.contact || '-'}</div>
+            if (clientsEl) {
+                clientsEl.innerHTML = state.crmContacts.length
+                    ? state.crmContacts.map((c) => `
+                        <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 flex items-start justify-between gap-2 text-xs">
+                            <div>
+                                <div class="font-bold text-sm text-white">${c.name}</div>
+                                <div class="text-zinc-400 mt-0.5">${c.contact || '-'}</div>
+                                <div class="text-zinc-500">${c.address || ''}</div>
+                            </div>
+                            <button onclick="deleteClient('${c.id}')" class="text-rose-400 hover:text-rose-300 font-semibold">ลบ</button>
                         </div>
-                        <button onclick="deleteClient('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs shrink-0">ลบ</button>
-                    </div>
-                `).join('')
-                : '<p class="col-span-full text-xs text-zinc-400">ยังไม่มีรายชื่อลูกค้าในฐานข้อมูล</p>';
-        }
-
-        function saveDocumentRecord() {
-            const d = getCurrentDocSummary();
-            const rec = {
-                id: `doc-${Date.now()}`,
-                ...d,
-                statusQuotation: 'ส่งลูกค้าแล้ว',
-                statusContract: 'รอส่ง',
-                statusInvoice: 'รอส่ง',
-                statusReceipt: 'รอส่ง'
-            };
-            state.documentRecords.unshift(rec);
-            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
-            renderDocuments();
-            showToast('บันทึกชุดเอกสาร (4 ฉบับ) เรียบร้อยแล้ว');
-        }
-
-        function updateDocSubStatus(recId, field, value) {
-            const rec = state.documentRecords.find((r) => r.id === recId);
-            if (!rec) return;
-            rec[field] = value;
-
-            if (field === 'statusInvoice' && value === 'ลงตารางคิว (วางมัดจำ)') {
-                let linkedGig = state.oneOffGigs.find((g) => g.sourceDocRecordId === rec.id || (g.title === rec.eventName && g.date === rec.eventDate));
-                if (linkedGig) {
-                    linkedGig.confirmed = true;
-                    linkedGig.sourceDocRecordId = rec.id;
-                    linkedGig.pay = Number(rec.grandTotal || linkedGig.pay || 0);
-                } else {
-                    linkedGig = {
-                        id: `g-${Date.now()}`,
-                        title: rec.eventName,
-                        date: rec.eventDate,
-                        type: 'event',
-                        time: rec.eventTime || '20:00 - 22:00',
-                        pay: Number(rec.grandTotal || 0),
-                        pieces: getDefaultBandPieces(),
-                        location: rec.address || '',
-                        sourceDocRecordId: rec.id,
-                        confirmed: true
-                    };
-                    state.oneOffGigs.push(linkedGig);
-                }
-                persistScheduleMetaCache();
-                upsertRowsToSupabase('gigs', [mapGigToRow(linkedGig)]);
-                showToast(`ยืนยันคิว EVENT "${rec.eventName}" ลงตารางคิวเรียบร้อยแล้ว`);
+                    `).join('')
+                    : '<p class="text-xs text-zinc-400">ยังไม่มีข้อมูลลูกค้า</p>';
             }
-
-            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
-            renderAll();
-        }
-
-        function printContractDocument() {
-            document.body.classList.remove('printing-rider');
-            setTimeout(() => {
-                window.print();
-            }, 60);
         }
 
         function renderAll() {
@@ -3842,13 +4000,16 @@
             refreshIcons();
         }
 
-        window.onload = function () {
+        window.addEventListener('DOMContentLoaded', () => {
+            ensureAllDocNumbers();
             loadScheduleMetaCache();
             applyScheduleMetaCacheToState();
+            const docDate = document.getElementById('doc-event-date');
+            if (docDate && !docDate.value) docDate.value = formatDateISO(new Date());
             renderAll();
             syncAllWithSupabase(false);
-        };
+        });
     </script>
 </body>
 </html>
-
+```
