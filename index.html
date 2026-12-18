@@ -75,13 +75,15 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 12mm;
+                margin: 0;
             }
             html, body {
                 background: #ffffff !important;
                 background-color: #ffffff !important;
                 color: #111827 !important;
                 color-scheme: light !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -120,7 +122,7 @@
                 background: #ffffff !important;
                 background-color: #ffffff !important;
                 color: #111827 !important;
-                padding: 8px 12px !important;
+                padding: 14mm 16mm !important;
                 margin: 0 !important;
                 border: none !important;
                 border-radius: 0 !important;
@@ -160,7 +162,7 @@
                 background: #ffffff !important;
                 background-color: #ffffff !important;
                 color: #111827 !important;
-                padding: 8px 12px !important;
+                padding: 14mm 16mm !important;
                 margin: 0 !important;
                 border: none !important;
                 border-radius: 0 !important;
@@ -509,11 +511,29 @@
                         <h3 class="text-sm font-bold text-white flex items-center gap-2">
                             <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i> แผนภาพสัดส่วนรายรับและการกระจายคิวงาน (เดือนที่เลือก)
                         </h3>
-                        <p class="text-[11px] text-zinc-400">แสดงสัดส่วนรายได้แยกตามประเภทงาน (ร้านประจำ / EVENT / งานแทน — ไม่รวมซ้อมวง)</p>
+                        <p class="text-[11px] text-zinc-400">แสดงสัดส่วนรายได้แยกตามประเภทงาน (ร้านประจำ / EVENT / งานแทน / Guest — ไม่รวมซ้อมวง)</p>
                     </div>
                     <span id="finance-chart-month-badge" class="text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/30 px-2.5 py-1 rounded-lg self-start sm:self-auto">ธันวาคม 2026</span>
                 </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <button type="button" onclick="setFinanceTypeFilter('all')" id="fin-filter-all" class="fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-zinc-950 transition">ทั้งหมด</button>
+                    <button type="button" onclick="setFinanceTypeFilter('regular_extra')" id="fin-filter-regular_extra" class="fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:text-white transition">งานประจำ</button>
+                    <button type="button" onclick="setFinanceTypeFilter('event')" id="fin-filter-event" class="fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:text-white transition">Events</button>
+                    <button type="button" onclick="setFinanceTypeFilter('sub')" id="fin-filter-sub" class="fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:text-white transition">งานแสดงแทน</button>
+                    <button type="button" onclick="setFinanceTypeFilter('guest')" id="fin-filter-guest" class="fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:text-white transition">ชั่วคราว (Guest)</button>
+                </div>
                 <div id="finance-analytics-chart" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"></div>
+            </div>
+
+            <!-- Payee Summary Card -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i> สรุปผู้รับเงิน (ใครรับเงินไปเท่าไหร่แล้ว)
+                    </h3>
+                    <span class="text-[11px] text-zinc-400">อ้างอิงจากผู้รับเงินในเอกสาร / คิวงาน</span>
+                </div>
+                <div id="finance-payee-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
 
             <!-- Finance Cards & Ledger View -->
@@ -692,6 +712,27 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
+                            <label class="block text-xs text-zinc-400 mb-1">หมวดหมู่งาน (Category)</label>
+                            <select id="doc-event-category" onchange="renderContractDocument()" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="Events">Events (งานจ้าง/อีเวนต์)</option>
+                                <option value="งานประจำ">งานประจำ</option>
+                                <option value="งานแสดงแทน">งานแสดงแทน</option>
+                                <option value="งานชั่วคราว (Guest)">งานชั่วคราว (Guest)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">ประเภทสถานที่ (Venue Type)</label>
+                            <select id="doc-venue-type" onchange="renderContractDocument()" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="โรงแรม">โรงแรม</option>
+                                <option value="ร้านอาหาร">ร้านอาหาร</option>
+                                <option value="ผับ / บาร์">ผับ / บาร์</option>
+                                <option value="ร้านเหล้าทั่วไป">ร้านเหล้าทั่วไป</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
                             <label class="block text-xs text-zinc-400 mb-1">เวลาแสดง</label>
                             <input id="doc-event-time" oninput="renderContractDocument()" type="text" value="20:00 - 22:00" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                         </div>
@@ -701,9 +742,15 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 items-end">
-                        <div>
-                            <label class="block text-xs text-zinc-400 mb-1">มัดจำ (%)</label>
-                            <input id="doc-deposit-pct" oninput="renderContractDocument()" type="number" value="50" min="0" max="100" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                        <div class="space-y-1.5">
+                            <label class="inline-flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+                                <input id="doc-has-deposit" onchange="toggleDocDepositOption()" type="checkbox" checked class="rounded text-amber-400">
+                                มีการวางมัดจำ
+                            </label>
+                            <div id="doc-deposit-pct-wrap">
+                                <label class="block text-[11px] text-zinc-400 mb-1">มัดจำ (%)</label>
+                                <input id="doc-deposit-pct" oninput="renderContractDocument()" type="number" value="50" min="0" max="100" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                            </div>
                         </div>
                         <label class="inline-flex items-center gap-2 text-xs text-zinc-200 pb-2 cursor-pointer">
                             <input id="doc-vat-enabled" onchange="renderContractDocument()" type="checkbox" class="rounded text-amber-400">
@@ -921,6 +968,7 @@
                             <option value="regular_extra">งานร้านประจำ</option>
                             <option value="rehearsal">ซ้อมวง (ไม่มีรายรับ)</option>
                             <option value="sub">งานแทน</option>
+                            <option value="guest">งานชั่วคราว (Guest)</option>
                         </select>
                     </div>
                 </div>
@@ -1206,6 +1254,7 @@
         const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
         const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
         const LOCAL_META_STORAGE_KEY = 'bandflow_tjq_schedule_meta_v1';
+        const LOCAL_FULL_STATE_KEY = 'bandflow_tjq_full_state_v1';
         const GIG_TYPE_META = {
             event: {
                 label: 'EVENT (งานจ้าง)',
@@ -1234,6 +1283,13 @@
                 chipCls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45',
                 badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
                 dotCls: 'bg-emerald-400'
+            },
+            guest: {
+                label: 'งานชั่วคราว (Guest)',
+                shortLabel: 'Guest',
+                chipCls: 'bg-pink-500/20 text-pink-200 border-pink-400/45',
+                badgeCls: 'bg-pink-500/20 text-pink-300 border-pink-400/40',
+                dotCls: 'bg-pink-400'
             }
         };
         let pendingDeleteVenueId = null;
@@ -1245,6 +1301,7 @@
             activeDocPreviewType: 'quotation',
             scheduleViewMode: 'calendar',
             financeViewMode: 'cards',
+            financeTypeFilter: 'all',
             showCalendarTime: true,
             selectedCalendarDate: formatDateISO(new Date()),
             currentMonthDate: new Date(),
@@ -1531,11 +1588,35 @@
                     pausedRecurringKeys: state.pausedRecurringKeys,
                     membersCache: state.members
                 }));
+                localStorage.setItem(LOCAL_FULL_STATE_KEY, JSON.stringify({
+                    bandName: state.bandName,
+                    regularVenues: state.regularVenues,
+                    oneOffGigs: state.oneOffGigs,
+                    songs: state.songs,
+                    members: state.members,
+                    gear: state.gear,
+                    crmContacts: state.crmContacts,
+                    documentRecords: state.documentRecords
+                }));
             } catch (_) {}
         }
 
         function loadScheduleMetaCache() {
             try {
+                const fullRaw = localStorage.getItem(LOCAL_FULL_STATE_KEY);
+                if (fullRaw) {
+                    const full = JSON.parse(fullRaw);
+                    if (full && typeof full === 'object') {
+                        if (full.bandName) state.bandName = full.bandName;
+                        if (Array.isArray(full.regularVenues)) state.regularVenues = full.regularVenues;
+                        if (Array.isArray(full.oneOffGigs)) state.oneOffGigs = full.oneOffGigs;
+                        if (Array.isArray(full.songs)) state.songs = full.songs;
+                        if (Array.isArray(full.members)) state.members = full.members;
+                        if (Array.isArray(full.gear)) state.gear = full.gear;
+                        if (Array.isArray(full.crmContacts)) state.crmContacts = full.crmContacts;
+                        if (Array.isArray(full.documentRecords)) state.documentRecords = full.documentRecords;
+                    }
+                }
                 const raw = localStorage.getItem(LOCAL_META_STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
@@ -1552,7 +1633,7 @@
                     if (Array.isArray(parsed.pausedRecurringKeys)) {
                         state.pausedRecurringKeys = parsed.pausedRecurringKeys;
                     }
-                    if (Array.isArray(parsed.membersCache) && parsed.membersCache.length) {
+                    if (Array.isArray(parsed.membersCache) && parsed.membersCache.length && !fullRaw) {
                         state.members = parsed.membersCache;
                     }
                 }
@@ -2066,10 +2147,23 @@
             renderFinance();
         }
 
-        function toggleCalendarTimeDisplay() {
-            state.showCalendarTime = !state.showCalendarTime;
-            renderSchedule();
-            showToast(state.showCalendarTime ? 'แสดงเวลาเล่นในปฏิทินแล้ว' : 'ซ่อนเวลาเล่นในปฏิทินแล้ว');
+        function setFinanceTypeFilter(typeKey) {
+            state.financeTypeFilter = typeKey || 'all';
+            document.querySelectorAll('.fin-filter-btn').forEach((btn) => {
+                btn.className = 'fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:text-white transition';
+            });
+            const activeBtn = document.getElementById(`fin-filter-${state.financeTypeFilter}`);
+            if (activeBtn) {
+                activeBtn.className = 'fin-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-zinc-950 transition';
+            }
+            renderFinance();
+        }
+
+        function mapDocCategoryToGigType(cat) {
+            if (cat === 'งานประจำ') return 'regular_extra';
+            if (cat === 'งานแสดงแทน') return 'sub';
+            if (cat === 'งานชั่วคราว (Guest)') return 'guest';
+            return 'event';
         }
 
         // Venue CRUD
@@ -2759,16 +2853,29 @@
         }
 
         function renderDocExtraItems() {
-            const box = document.getElementById('doc-extra-items-list');
-            if (!box) return;
-            box.innerHTML = docExtraItems.map((item) => `
+            const list = document.getElementById('doc-extra-items-list');
+            if (!list) return;
+            if (!docExtraItems.length) {
+                list.innerHTML = '<div class="text-[11px] text-zinc-500">ไม่มีรายการเพิ่มเติม</div>';
+                return;
+            }
+            list.innerHTML = docExtraItems.map((ex) => `
                 <div class="flex items-center gap-2">
-                    <input type="text" value="${item.label}" oninput="updateDocExtraItem('${item.id}', 'label', this.value)" placeholder="เช่น เพิ่มเครื่องเสียง" class="flex-1 bg-surface-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                    <input type="number" value="${item.amount}" oninput="updateDocExtraItem('${item.id}', 'amount', this.value)" placeholder="บาท" step="any" class="w-24 bg-surface-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white text-right">
-                    <button type="button" onclick="removeDocExtraItem('${item.id}')" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    <input type="text" value="${ex.label || ''}" oninput="updateDocExtraItem('${ex.id}', 'label', this.value)" placeholder="รายละเอียด เช่น เพิ่มชิ้นเครื่องดนตรี" class="flex-1 bg-surface-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white">
+                    <input type="number" value="${ex.amount || 0}" oninput="updateDocExtraItem('${ex.id}', 'amount', this.value)" placeholder="บาท" class="w-24 bg-surface-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white text-right">
+                    <button type="button" onclick="removeDocExtraItem('${ex.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300" title="ลบรายการ">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
             `).join('');
             refreshIcons();
+        }
+
+        function toggleDocDepositOption() {
+            const hasDeposit = Boolean(document.getElementById('doc-has-deposit')?.checked);
+            const wrap = document.getElementById('doc-deposit-pct-wrap');
+            if (wrap) wrap.classList.toggle('hidden', !hasDeposit);
+            renderContractDocument();
         }
 
         function getCurrentDocSummary() {
@@ -2778,10 +2885,13 @@
             const taxId = document.getElementById('doc-client-taxid')?.value.trim() || '-';
             const address = document.getElementById('doc-client-address')?.value.trim() || '-';
             const eventName = document.getElementById('doc-event-name')?.value.trim() || 'การแสดงดนตรีสด';
+            const eventCategory = document.getElementById('doc-event-category')?.value || 'Events';
+            const venueType = document.getElementById('doc-venue-type')?.value || 'โรงแรม';
             const eventDate = document.getElementById('doc-event-date')?.value || formatDateISO(new Date());
             const eventTime = document.getElementById('doc-event-time')?.value.trim() || '20:00 - 22:00';
             const baseFee = Number(document.getElementById('doc-fee')?.value || 0);
-            const depositPct = Number(document.getElementById('doc-deposit-pct')?.value || 0);
+            const hasDeposit = Boolean(document.getElementById('doc-has-deposit')?.checked);
+            const depositPct = hasDeposit ? Number(document.getElementById('doc-deposit-pct')?.value || 0) : 0;
             const vatEnabled = Boolean(document.getElementById('doc-vat-enabled')?.checked);
             const payeeMemberId = document.getElementById('doc-payee-member-select')?.value || '';
             const payeeMember = state.members.find((m) => m.id === payeeMemberId) || state.members[0] || null;
@@ -2794,7 +2904,7 @@
             const subTotal = Number((baseFee + extrasTotal).toFixed(2));
             const vatAmount = vatEnabled ? Number((subTotal * 0.07).toFixed(2)) : 0;
             const grandTotal = Number((subTotal + vatAmount).toFixed(2));
-            const depositAmount = Number((grandTotal * (depositPct / 100)).toFixed(2));
+            const depositAmount = hasDeposit ? Number((grandTotal * (depositPct / 100)).toFixed(2)) : 0;
             const remainingAmount = Number(Math.max(0, grandTotal - depositAmount).toFixed(2));
 
             const numbers = editingRec
@@ -2813,6 +2923,8 @@
                 taxId,
                 address,
                 eventName,
+                eventCategory,
+                venueType,
                 eventDate,
                 eventTime,
                 baseFee,
@@ -2821,6 +2933,7 @@
                 vatEnabled,
                 vatAmount,
                 grandTotal,
+                hasDeposit,
                 depositPct,
                 depositAmount,
                 remainingAmount,
@@ -2843,9 +2956,13 @@
             document.getElementById('doc-client-taxid').value = '';
             document.getElementById('doc-client-address').value = '';
             document.getElementById('doc-event-name').value = '';
+            document.getElementById('doc-event-category').value = 'Events';
+            document.getElementById('doc-venue-type').value = 'โรงแรม';
             document.getElementById('doc-event-date').value = formatDateISO(new Date());
             document.getElementById('doc-event-time').value = '20:00 - 22:00';
             document.getElementById('doc-fee').value = '0';
+            document.getElementById('doc-has-deposit').checked = true;
+            document.getElementById('doc-deposit-pct-wrap').classList.remove('hidden');
             document.getElementById('doc-deposit-pct').value = '50';
             document.getElementById('doc-vat-enabled').checked = false;
             docExtraItems = [];
@@ -2867,9 +2984,14 @@
             document.getElementById('doc-client-taxid').value = rec.taxId && rec.taxId !== '-' ? rec.taxId : '';
             document.getElementById('doc-client-address').value = rec.address && rec.address !== '-' ? rec.address : '';
             document.getElementById('doc-event-name').value = rec.eventName || '';
+            document.getElementById('doc-event-category').value = rec.eventCategory || 'Events';
+            document.getElementById('doc-venue-type').value = rec.venueType || 'โรงแรม';
             document.getElementById('doc-event-date').value = rec.eventDate || formatDateISO(new Date());
             document.getElementById('doc-event-time').value = rec.eventTime || '20:00 - 22:00';
             document.getElementById('doc-fee').value = String(rec.baseFee ?? 0);
+            const hasDep = rec.hasDeposit !== undefined ? Boolean(rec.hasDeposit) : Number(rec.depositPct || 0) > 0;
+            document.getElementById('doc-has-deposit').checked = hasDep;
+            document.getElementById('doc-deposit-pct-wrap').classList.toggle('hidden', !hasDep);
             document.getElementById('doc-deposit-pct').value = String(rec.depositPct ?? 0);
             document.getElementById('doc-vat-enabled').checked = Boolean(rec.vatEnabled);
             document.getElementById('doc-payee-member-select').value = rec.payeeMemberId || '';
@@ -2924,42 +3046,31 @@
             };
             state.documentRecords.unshift(record);
             upsertRowsToSupabase('documents', [mapDocToRow(record)]);
-            resetDocForm();
-            renderDocuments();
-            showToast(`สร้างชุดเอกสาร ${record.docNoQuotation} (4 ฉบับ) เรียบร้อยแล้ว`);
-        }
 
-        function updateDocRecordStatus(docId, field, value) {
-            const rec = state.documentRecords.find((r) => r.id === docId);
-            if (!rec) return;
-            rec[field] = value;
-
-            if (field === 'statusInvoice' && value === 'ลงตารางคิว (วางมัดจำ)') {
-                const existing = state.oneOffGigs.find((g) => g.sourceDocRecordId === rec.id);
-                if (!existing) {
-                    const newGig = {
-                        id: `g-doc-${Date.now()}`,
-                        title: rec.eventName || rec.clientName,
-                        date: rec.eventDate || formatDateISO(new Date()),
-                        type: 'event',
-                        time: rec.eventTime || '20:00 - 22:00',
-                        pay: Number(rec.grandTotal || 0),
-                        pieces: getDefaultBandPieces(),
-                        location: rec.address || '',
-                        sourceDocRecordId: rec.id,
-                        confirmed: true
-                    };
-                    state.oneOffGigs.push(newGig);
-                    persistScheduleMetaCache();
-                    upsertRowsToSupabase('gigs', [mapGigToRow(newGig)]);
-                    showToast(`ลงตารางคิว EVENT "${newGig.title}" และยืนยันแล้ว!`);
-                } else {
-                    existing.confirmed = true;
-                    upsertRowsToSupabase('gigs', [mapGigToRow(existing)]);
-                }
+            const mappedType = mapDocCategoryToGigType(record.eventCategory);
+            if (mappedType !== 'event') {
+                const newGig = {
+                    id: `g-doc-${Date.now()}`,
+                    title: record.eventName || record.clientName,
+                    date: record.eventDate || formatDateISO(new Date()),
+                    type: mappedType,
+                    time: record.eventTime || '20:00 - 22:00',
+                    pay: Number(record.grandTotal || 0),
+                    pieces: getDefaultBandPieces(),
+                    location: record.address || '',
+                    sourceDocRecordId: record.id,
+                    payeeFullName: record.payeeFullName || '',
+                    confirmed: true
+                };
+                state.oneOffGigs.push(newGig);
+                persistScheduleMetaCache();
+                upsertRowsToSupabase('gigs', [mapGigToRow(newGig)]);
+                showToast(`สร้างเอกสาร ${record.docNoQuotation} และลงตารางปฏิทิน (${record.eventCategory}) ทันทีแล้ว`);
+            } else {
+                showToast(`สร้างชุดเอกสาร ${record.docNoQuotation} แล้ว (Events จะลงปฏิทินเมื่อเปลี่ยนสถานะใบแจ้งหนี้เป็น "ลงตารางคิว")`);
             }
 
-            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
+            resetDocForm();
             renderAll();
         }
 
@@ -3248,6 +3359,7 @@
                         <div style="background-color:#fffbeb; border-color:#fde68a;" class="p-3.5 rounded-xl border space-y-1">
                             <div class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">รายละเอียดงานแสดง (Event Details)</div>
                             <div class="font-extrabold text-zinc-950 text-sm">${d.eventName}</div>
+                            <div class="text-zinc-700">ประเภทงาน: <strong>${d.eventCategory}</strong> • สถานที่: <strong>${d.venueType}</strong></div>
                             <div class="text-zinc-700">วันที่แสดง: <strong>${d.eventDate}</strong></div>
                             <div class="text-zinc-700">เวลาแสดง: <strong>${d.eventTime}</strong></div>
                         </div>
@@ -3257,8 +3369,8 @@
 
                     <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3.5 rounded-xl border text-[11px] text-zinc-700 space-y-1">
                         <div class="font-bold text-zinc-900">เงื่อนไขและหมายเหตุ (Terms &amp; Conditions):</div>
-                        <div>1. ราคานี้เป็นราคาเสนอสำหรับการแสดงดนตรีสดตามวัน เวลา และรายละเอียดที่ระบุข้างต้นเท่านั้น</div>
-                        <div>2. หากต้องการยืนยันจองคิวการแสดง กรุณาลงนามอนุมัติใบเสนอราคานี้และส่งกลับมาที่ตัวแทนวง</div>
+                        <div>1. ราคานี้เป็นราคาเสนอสำหรับการแสดงดนตรีสด (${d.eventCategory} • ${d.venueType}) ตามวัน เวลา และรายละเอียดที่ระบุข้างต้น</div>
+                        <div>2. ${d.hasDeposit && d.depositPct > 0 ? `เงื่อนไขการชำระเงิน: มัดจำ ${d.depositPct}% (฿${fmtMoney(d.depositAmount)}) เพื่อยืนยันจองคิว และชำระส่วนที่เหลือ ฿${fmtMoney(d.remainingAmount)} ในวันแสดง` : 'เงื่อนไขการชำระเงิน: ไม่มีเงินมัดจำ (ชำระเต็มจำนวนตามรอบวางบิล / หลังจบการแสดง)'}</div>
                         <div>3. ข้อมูลบัญชีรับโอน: <strong>${d.payeeBankName}</strong> เลขที่บัญชี <strong class="font-mono">${d.payeeBankAccount}</strong> (${d.payeeFullName})</div>
                     </div>
 
@@ -3309,6 +3421,13 @@
                     color: '#34d399',
                     dotCls: 'bg-emerald-400',
                     events: allGigsInMonth.filter((e) => !e.isRecurring && e.type === 'sub')
+                },
+                {
+                    key: 'guest',
+                    label: 'งานชั่วคราว (Guest)',
+                    color: '#f472b6',
+                    dotCls: 'bg-pink-400',
+                    events: allGigsInMonth.filter((e) => !e.isRecurring && e.type === 'guest')
                 }
             ].map((cat) => ({
                 ...cat,
@@ -3656,14 +3775,14 @@
                                 <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 text-xs font-bold">${s.key}</span>
                                 <span class="text-xs text-zinc-400 ml-1">${s.bpm} BPM</span>
                             </td>
-                            <td class="py-3 px-4 text-xs text-zinc-300">${s.language === 'thai' ? 'เพลงไทย' : 'สากล'} • ${s.era}</td>
+                            <td class="py-3 px-4 text-xs text-zinc-300">${s.language === 'thai' ? 'เพลงไทย' : 'เพลงสากล'} • ${s.era}</td>
                             <td class="py-3 px-4 text-center">
                                 <button onclick="toggleSongReady('${s.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${s.ready ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}">
                                     ${s.ready ? 'พร้อมเล่น' : 'กำลังซ้อม'}
                                 </button>
                             </td>
                             <td class="py-3 px-4 text-center">
-                                <a href="${s.buskUrl || `https://busk.town/search?q=${encodeURIComponent(s.title)}`}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold hover:bg-sky-500/25">เปิด Busk ↗</a>
+                                <a href="${s.buskUrl || `https://busk.town/search?q=${encodeURIComponent(s.title)}`}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-sky-400 hover:underline">เปิด ↗</a>
                             </td>
                             <td class="py-3 px-4 text-right space-x-1">
                                 <button onclick="openSongModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-zinc-300">แก้</button>
@@ -3671,7 +3790,7 @@
                             </td>
                         </tr>
                     `).join('')
-                    : '<tr><td colspan="7" class="py-6 text-center text-xs text-zinc-400">ไม่พบเพลงตามเงื่อนไข</td></tr>';
+                    : '<tr><td colspan="7" class="py-8 text-center text-xs text-zinc-400">ไม่พบเพลงตามเงื่อนไข</td></tr>';
             }
         }
 
@@ -3680,16 +3799,23 @@
             const month = state.currentMonthDate.getMonth();
             const todayISO = formatDateISO(new Date());
 
+            const monthLabel = document.getElementById('finance-calendar-month-label');
+            if (monthLabel) monthLabel.textContent = `${THAI_MONTHS[month]} ${year}`;
             const chartBadge = document.getElementById('finance-chart-month-badge');
             if (chartBadge) chartBadge.textContent = `${THAI_MONTHS[month]} ${year}`;
-            const calMonthLabel = document.getElementById('finance-calendar-month-label');
-            if (calMonthLabel) calMonthLabel.textContent = `${THAI_MONTHS[month]} ${year}`;
 
             const isCal = state.financeViewMode === 'calendar';
             document.getElementById('finance-cards-wrapper').classList.toggle('hidden', isCal);
             document.getElementById('finance-calendar-wrapper').classList.toggle('hidden', !isCal);
 
-            const monthEvents = getMonthEvents(year, month).filter((ev) => !isGigUnconfirmedEvent(ev) && isIncomeEligibleGig(ev));
+            const monthEventsAll = getMonthEvents(year, month).filter((ev) => !isGigUnconfirmedEvent(ev) && isIncomeEligibleGig(ev));
+            const fType = state.financeTypeFilter || 'all';
+            const monthEvents = fType === 'all'
+                ? monthEventsAll
+                : monthEventsAll.filter((ev) => {
+                    const t = ev.isRecurring ? 'regular_extra' : (ev.type || 'event');
+                    return t === fType;
+                });
             const realized = monthEvents.filter((ev) => ev.date <= todayISO);
             const pending = monthEvents.filter((ev) => ev.date > todayISO);
             const totalRealized = realized.reduce((s, e) => s + Number(e.pay || 0), 0);
@@ -3697,6 +3823,32 @@
 
             document.getElementById('finance-per-member').textContent = `฿${totalRealized.toLocaleString()} (${realized.length} คิว)`;
             document.getElementById('finance-projected-sub').textContent = `รอถึงวันเล่นอีก ฿${totalPending.toLocaleString()} (${pending.length} คิว)`;
+
+            const payeeMap = {};
+            monthEventsAll.forEach((ev) => {
+                let payee = ev.payeeFullName || '';
+                if (!payee && ev.sourceDocRecordId) {
+                    const doc = state.documentRecords.find((d) => d.id === ev.sourceDocRecordId);
+                    if (doc && doc.payeeFullName) payee = doc.payeeFullName;
+                }
+                if (!payee) payee = 'ยังไม่ระบุผู้รับเงิน';
+                if (!payeeMap[payee]) payeeMap[payee] = { name: payee, count: 0, total: 0 };
+                payeeMap[payee].count += 1;
+                payeeMap[payee].total += Number(ev.pay || 0);
+            });
+            const payeeSummaryEl = document.getElementById('finance-payee-summary');
+            if (payeeSummaryEl) {
+                const pList = Object.values(payeeMap).sort((a, b) => b.total - a.total);
+                payeeSummaryEl.innerHTML = pList.length
+                    ? pList.map((p) => `
+                        <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-1">
+                            <div class="text-xs font-bold text-white truncate">${p.name}</div>
+                            <div class="text-lg font-extrabold text-sky-400">฿${p.total.toLocaleString()}</div>
+                            <div class="text-[11px] text-zinc-400">${p.count} คิวงานในเดือนนี้</div>
+                        </div>
+                    `).join('')
+                    : '<div class="col-span-full text-xs text-zinc-400">ยังไม่มีข้อมูลผู้รับเงินในเดือนนี้</div>';
+            }
 
             const byPieces = {};
             realized.forEach((ev) => {
@@ -3713,9 +3865,9 @@
                     const perPerson = Math.round(item.total / item.pieces);
                     return `
                         <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 text-xs font-bold">วง ${item.pieces} ชิ้น</span>
-                                <span class="text-xs text-zinc-400">${item.count} คิว</span>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-amber-300">วง ${item.pieces} ชิ้น</span>
+                                <span class="text-zinc-400">${item.count} คิว</span>
                             </div>
                             <div class="text-lg font-extrabold text-white pt-1">฿${item.total.toLocaleString()}</div>
                             <div class="text-xs text-emerald-400 font-semibold">เฉลี่ยต่อคน ฿${perPerson.toLocaleString()}</div>
@@ -3893,7 +4045,7 @@
                 if (!query) return true;
                 const hay = [
                     r.docNoQuotation, r.docNoContract, r.docNoInvoice, r.docNoReceipt,
-                    r.eventName, r.clientName, r.eventDate, r.payeeFullName
+                    r.eventName, r.eventCategory, r.venueType, r.clientName, r.eventDate, r.payeeFullName
                 ].join(' ').toLowerCase();
                 return hay.includes(query);
             });
@@ -3909,6 +4061,8 @@
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 font-mono font-bold text-[10px]">${r.docNoQuotation || 'QU'}</span>
+                                ${r.eventCategory ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-semibold">${r.eventCategory}</span>` : ''}
+                                ${r.venueType ? `<span class="px-2 py-0.5 rounded bg-white/10 text-zinc-300 text-[10px] font-semibold">${r.venueType}</span>` : ''}
                                 <span class="font-bold text-sm text-white">${r.eventName}</span>
                                 <span class="text-zinc-400">(${r.clientName})</span>
                             </div>
@@ -3996,6 +4150,7 @@
             renderFinance();
             renderRider();
             renderDocuments();
+            persistScheduleMetaCache();
             refreshIcons();
         }
 
